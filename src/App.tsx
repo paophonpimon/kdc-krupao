@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import SiteFooter from './components/layout/SiteFooter'
 import SiteHeader from './components/layout/SiteHeader'
+import { AuthProvider } from './context/AuthContext'
 import AboutPage from './pages/AboutPage'
 import ClassroomDetailPage from './pages/ClassroomDetailPage'
 import ClassroomsPage from './pages/ClassroomsPage'
@@ -11,6 +13,7 @@ import LessonsPage from './pages/LessonsPage'
 import LoginPage from './pages/LoginPage'
 import MediaPage from './pages/MediaPage'
 import NotFoundPage from './pages/NotFoundPage'
+import AdminLoginPage from './pages/admin/AdminLoginPage'
 import VisualEditorPage from './pages/admin/VisualEditorPage'
 
 function ScrollToTop() {
@@ -43,20 +46,30 @@ function SiteLayout() {
 
 function App() {
   return (
-    <Routes>
-      <Route element={<SiteLayout />}>
-        <Route index element={<HomePage />} />
-        <Route path="classrooms" element={<ClassroomsPage />} />
-        <Route path="classrooms/:id" element={<ClassroomDetailPage />} />
-        <Route path="lessons" element={<LessonsPage />} />
-        <Route path="media" element={<MediaPage />} />
-        <Route path="downloads" element={<DownloadsPage />} />
-        <Route path="about" element={<AboutPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/admin/editor" element={<VisualEditorPage />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route element={<SiteLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="classrooms" element={<ClassroomsPage />} />
+          <Route path="classrooms/:id" element={<ClassroomDetailPage />} />
+          <Route path="lessons" element={<LessonsPage />} />
+          <Route path="media" element={<MediaPage />} />
+          <Route path="downloads" element={<DownloadsPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route
+          path="/admin/editor"
+          element={
+            <ProtectedRoute>
+              <VisualEditorPage />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </AuthProvider>
   )
 }
 

@@ -4,7 +4,9 @@ import { BlockSettingsModal } from '../../components/editor/BlockSettingsModal'
 import { BlockWrapper } from '../../components/editor/BlockWrapper'
 import { EditorTopBar } from '../../components/editor/EditorTopBar'
 import '../../components/editor/editor.css'
+import { useAuth } from '../../context/AuthContext'
 import { defaultBlocks } from '../../data/defaultBlocks'
+import { fetchHomeLayout, publishHomeLayout } from '../../services/pageService'
 import type {
   BlockDataMap,
   BlockType,
@@ -15,6 +17,7 @@ import type {
 const LOCAL_STORAGE_KEY = 'kdc_editor_blocks'
 
 export default function VisualEditorPage() {
+  const { user, logout } = useAuth()
   const [blocks, setBlocks] = useState<EditorBlock[]>(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY)
@@ -33,8 +36,24 @@ export default function VisualEditorPage() {
   const [viewMode, setViewMode] = useState<EditorViewMode>('edit')
   const [activeSettingsBlock, setActiveSettingsBlock] = useState<EditorBlock | null>(null)
   const [saveStatus, setSaveStatus] = useState('บันทึกอัตโนมัติแล้ว')
+  const [isPublishing, setIsPublishing] = useState(false)
+  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+
+  // Try loading initial layout from Firestore if localStorage is empty
+  useEffect(() => {
+    async function loadRemoteLayout() {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY)
+      if (!saved) {
+        const remoteBlocks = await fetchHomeLayout()
+        if (remoteBlocks && remoteBlocks.length > 0) {
+          setBlocks(remoteBlocks)
+        }
+      }
+    }
+    loadRemoteLayout()
+  }, [])
 
   // Auto-save to localStorage whenever blocks change
   useEffect(() => {
@@ -46,6 +65,13 @@ export default function VisualEditorPage() {
       setSaveStatus('เกิดข้อผิดพลาดในการบันทึก')
     }
   }, [blocks])
+
+  // Clear toast notification after 5s
+  useEffect(() => {
+    if (!notification) return
+    const timer = setTimeout(() => setNotification(null), 5000)
+    return () => clearTimeout(timer)
+  }, [notification])
 
   // Move block up
   const handleMoveUp = (index: number) => {
@@ -185,7 +211,6 @@ export default function VisualEditorPage() {
     }
 
     setBlocks((prev) => [...prev, newBlock])
-    // Automatically open settings modal for the newly created block
     setActiveSettingsBlock(newBlock)
   }
 
@@ -199,6 +224,28 @@ export default function VisualEditorPage() {
   // Reset to default sample blocks
   const handleResetDefaults = () => {
     setBlocks(defaultBlocks)
+  }
+
+  // Publish changes to Cloud Firestore
+  const handlePublish = async () => {
+    try {
+      setIsPublishing(true)
+      const publisherEmail = user?.email || 'paopornpimon@gmail.com'
+      await publishHomeLayout(blocks, publisherEmail)
+      setNotification({
+        type: 'success',
+        message: '🚀 เผยแพร่โครงสร้างหน้าเว็บขึ้น Cloud Firestore สำเร็จแล้ว! หน้าแรก (/) อัปเดตทันที',
+      })
+    } catch (error: unknown) {
+      console.error('Publish to Firestore error:', error)
+      const err = error as { message?: string }
+      setNotification({
+        type: 'error',
+        message: `ไม่สามารถบันทึกลง Cloud Firestore ได้: ${err.message || 'กรุณาตรวจสอบสิทธิ์หรือการเชื่อมต่อ'}`,
+      })
+    } finally {
+      setIsPublishing(false)
+    }
   }
 
   // HTML5 Drag & Drop handlers
@@ -239,9 +286,20 @@ export default function VisualEditorPage() {
         onChangeViewMode={setViewMode}
         onAddBlock={handleAddBlock}
         onResetDefaults={handleResetDefaults}
+        onPublish={handlePublish}
+        isPublishing={isPublishing}
         saveStatus={saveStatus}
         totalBlocks={blocks.length}
+        user={user}
+        onLogout={() => logout()}
       />
+
+      {notification && (
+        <div className={`editor-notification-toast toast-${notification.type}`}>
+          <span>{notification.message}</span>
+          <button type="button" onClick={() => setNotification(null)}>✕</button>
+        </div>
+      )}
 
       <main className={`editor-canvas ${viewMode === 'student' ? 'canvas-student' : 'canvas-edit'}`}>
         {blocks.length === 0 ? (

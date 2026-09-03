@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import type { User } from 'firebase/auth'
 import type { BlockType, EditorViewMode } from '../../types/editor'
 
 type EditorTopBarProps = {
@@ -6,8 +7,12 @@ type EditorTopBarProps = {
   onChangeViewMode: (mode: EditorViewMode) => void
   onAddBlock: (type: BlockType) => void
   onResetDefaults: () => void
+  onPublish: () => void
+  isPublishing: boolean
   saveStatus: string
   totalBlocks: number
+  user: User | null
+  onLogout: () => void
 }
 
 export function EditorTopBar({
@@ -15,8 +20,12 @@ export function EditorTopBar({
   onChangeViewMode,
   onAddBlock,
   onResetDefaults,
+  onPublish,
+  isPublishing,
   saveStatus,
   totalBlocks,
+  user,
+  onLogout,
 }: EditorTopBarProps) {
   return (
     <header className="editor-top-bar">
@@ -76,6 +85,16 @@ export function EditorTopBar({
             <small>{saveStatus}</small>
           </div>
 
+          <button
+            type="button"
+            className="btn-publish-changes"
+            onClick={onPublish}
+            disabled={isPublishing}
+            title="บันทึกและเผยแพร่โครงสร้างหน้านี้ขึ้น Cloud Firestore ไปยังหน้าแรกจริง"
+          >
+            <span>{isPublishing ? '⏳ กำลังบันทึก...' : '🚀 เผยแพร่สู่หน้าเว็บ'}</span>
+          </button>
+
           <div className="view-mode-toggle" role="tablist">
             <button
               type="button"
@@ -112,6 +131,33 @@ export function EditorTopBar({
             >
               ↺ รีเซ็ต
             </button>
+          )}
+
+          {user && (
+            <div className="editor-user-pill">
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || 'Avatar'}
+                  className="editor-user-avatar"
+                />
+              ) : (
+                <span className="editor-user-avatar placeholder">
+                  {user.email?.[0]?.toUpperCase() || 'U'}
+                </span>
+              )}
+              <span className="editor-user-name" title={user.email || ''}>
+                {user.displayName || user.email?.split('@')[0]}
+              </span>
+              <button
+                type="button"
+                className="btn-editor-logout"
+                onClick={onLogout}
+                title="ออกจากระบบ"
+              >
+                ออก
+              </button>
+            </div>
           )}
         </div>
       </div>
