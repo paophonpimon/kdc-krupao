@@ -6,7 +6,7 @@ function AboutPage() {
     <>
       <PageHero
         title="เกี่ยวกับครู"
-        description="ทำความรู้จักครูเปาและแนวคิดเบื้องหลังพื้นที่เรียนรู้ KDC KRUPAO"
+        description="ทำความรู้จักครูเภาและแนวคิดเบื้องหลังพื้นที่เรียนรู้ KDC KRUPAO"
       />
       <main className="subpage-main">
         <PageContainer>
@@ -17,7 +17,7 @@ function AboutPage() {
             </div>
             <div className="teacher-intro">
               <p className="section-kicker">ผู้สร้างห้องเรียน</p>
-              <h2 id="teacher-name">ครูเปา</h2>
+              <h2 id="teacher-name">ครูเภา</h2>
               <p>
                 ยินดีต้อนรับสู่ KDC KRUPAO พื้นที่เรียนรู้ภาษาไทยที่ตั้งใจทำให้บทเรียน
                 เข้าใจง่าย สนุก และเชื่อมโยงกับชีวิตของผู้เรียน

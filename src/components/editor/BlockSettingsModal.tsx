@@ -145,7 +145,7 @@ function HeroSettingsForm({
           required
           value={formData.title}
           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-          placeholder="เช่น ห้องเรียนภาษาไทยครูเปา"
+          placeholder="เช่น ห้องเรียนภาษาไทยครูเภา"
         />
       </div>
 

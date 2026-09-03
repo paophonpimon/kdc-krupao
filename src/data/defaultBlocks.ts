@@ -6,7 +6,7 @@ export const defaultBlocks: EditorBlock[] = [
     type: 'hero',
     order: 0,
     data: {
-      title: 'ห้องเรียนภาษาไทยครูเปา',
+      title: 'ห้องเรียนภาษาไทยครูเภา',
       subtitle: 'KDC KRUPAO Digital Classroom',
       description:
         'ยินดีต้อนรับสู่พื้นที่เรียนรู้ภาษาไทยออนไลน์ ทบทวนบทเรียน ค้นคว้าใบความรู้ และร่วมกิจกรรมสร้างสรรค์ได้ทุกที่ทุกเวลา',
