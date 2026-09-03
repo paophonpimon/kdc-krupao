@@ -11,6 +11,7 @@ import LessonsPage from './pages/LessonsPage'
 import LoginPage from './pages/LoginPage'
 import MediaPage from './pages/MediaPage'
 import NotFoundPage from './pages/NotFoundPage'
+import VisualEditorPage from './pages/admin/VisualEditorPage'
 
 function ScrollToTop() {
   const location = useLocation()
@@ -54,6 +55,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/admin/editor" element={<VisualEditorPage />} />
     </Routes>
   )
 }

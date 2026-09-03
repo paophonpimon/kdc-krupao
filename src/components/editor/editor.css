@@ -1,0 +1,944 @@
+/* ==========================================================================
+   Visual Block Editor Engine Stylesheet (KDC KRUPAO)
+   ========================================================================== */
+
+.visual-editor-page {
+  min-height: 100vh;
+  background: #f8f7fd;
+  color: #242047;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- Top Action Bar ---------------- */
+.editor-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(84, 52, 174, 0.15);
+  box-shadow: 0 4px 20px rgba(45, 27, 105, 0.06);
+  padding: 10px 24px;
+}
+
+.editor-top-inner {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.editor-top-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.editor-back-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: #5434ae;
+  background: #f1edfd;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.editor-back-link:hover {
+  background: #e3daf9;
+  color: #35218b;
+  transform: translateX(-2px);
+}
+
+.editor-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e3aa40;
+  box-shadow: 0 0 8px rgba(227, 170, 64, 0.6);
+}
+
+.editor-brand strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #201657;
+}
+
+.editor-target-pill {
+  font-size: 11px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #6e50c8, #4f33aa);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Add Block Buttons */
+.editor-add-block-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.add-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #635b87;
+  margin-right: 2px;
+}
+
+.btn-add-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid rgba(84, 52, 174, 0.2);
+  background: #fff;
+  color: #35218b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-add-block:hover {
+  background: #f4efff;
+  border-color: #5434ae;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(84, 52, 174, 0.12);
+}
+
+/* Top Right Controls */
+.editor-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.save-status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #585078;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: pulse-green 2s infinite;
+}
+
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.view-mode-toggle {
+  display: inline-flex;
+  background: #eeeaf8;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+
+.btn-mode {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #544b78;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-mode.active {
+  background: #fff;
+  color: #35218b;
+  box-shadow: 0 2px 8px rgba(53, 33, 139, 0.15);
+}
+
+.btn-reset-editor {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-reset-editor:hover {
+  background: #fde68a;
+}
+
+/* ---------------- Canvas Area ---------------- */
+.editor-canvas {
+  flex: 1;
+  padding: 24px 20px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.editor-canvas.canvas-student {
+  padding: 0 0 60px;
+  max-width: 100%;
+}
+
+.editor-canvas.canvas-student .editor-block-view-clean {
+  margin-bottom: 0;
+}
+
+/* ---------------- Block Wrapper (Edit Mode) ---------------- */
+.editor-block-wrapper {
+  background: #fff;
+  border-radius: 16px;
+  border: 2px dashed rgba(110, 80, 200, 0.32);
+  margin-bottom: 28px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 20px rgba(53, 33, 139, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.editor-block-wrapper:hover {
+  border-color: rgba(84, 52, 174, 0.65);
+  box-shadow: 0 8px 30px rgba(53, 33, 139, 0.08);
+}
+
+.editor-block-wrapper.is-drag-over {
+  border-color: #5434ae;
+  border-style: solid;
+  transform: scale(1.01);
+  box-shadow: 0 0 0 4px rgba(84, 52, 174, 0.2);
+}
+
+.editor-block-toolbar {
+  background: linear-gradient(180deg, #f7f5fd, #f0ebfa);
+  border-bottom: 1px solid rgba(84, 52, 174, 0.12);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  user-select: none;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drag-handle {
+  cursor: grab;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6e50c8;
+  background: #ede6fc;
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.block-order-badge {
+  font-size: 12px;
+  font-weight: 800;
+  color: #35218b;
+  background: #fff;
+  border: 1px solid rgba(53, 33, 139, 0.15);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.block-type-badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #fff;
+}
+
+.block-type-badge.type-hero { background: #6366f1; }
+.block-type-badge.type-pdf { background: #dc2626; }
+.block-type-badge.type-media { background: #0284c7; }
+.block-type-badge.type-courseGrid { background: #7c3aed; }
+
+.block-summary-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #242047;
+  max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-toolbar-action {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(84, 52, 174, 0.15);
+  background: #fff;
+  color: #35218b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-toolbar-action:hover:not(:disabled) {
+  background: #f1edfd;
+  border-color: #5434ae;
+}
+
+.btn-toolbar-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-toolbar-action.btn-settings {
+  background: #5434ae;
+  color: #fff;
+  border-color: #5434ae;
+  font-weight: 700;
+}
+
+.btn-toolbar-action.btn-settings:hover {
+  background: #43288f;
+}
+
+.btn-toolbar-action.btn-delete {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.btn-toolbar-action.btn-delete:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+.editor-block-content-area {
+  padding: 0;
+}
+
+/* ---------------- Hero Block View ---------------- */
+.editor-hero-block {
+  padding: 68px 32px;
+  border-radius: 0;
+  color: #fff;
+  position: relative;
+}
+
+.editor-block-wrapper .editor-hero-block {
+  border-radius: 0 0 14px 14px;
+}
+
+.editor-hero-block.theme-purple {
+  background: radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.45), transparent 45rem),
+              linear-gradient(135deg, #2d186b 0%, #4628a5 50%, #6139cc 100%);
+}
+
+.editor-hero-block.theme-indigo {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+}
+
+.editor-hero-block.theme-sunset {
+  background: linear-gradient(135deg, #4c1d95 0%, #831843 60%, #9d174d 100%);
+}
+
+.editor-hero-block.theme-dark {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 70%, #2e1065 100%);
+}
+
+.editor-hero-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.editor-hero-content {
+  max-width: 780px;
+}
+
+.editor-hero-badge {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(253, 230, 138, 0.14);
+  border: 1px solid rgba(253, 230, 138, 0.35);
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+.editor-hero-title {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin: 0 0 16px;
+  color: #ffffff;
+}
+
+.editor-hero-desc {
+  font-size: 18px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 28px;
+}
+
+.editor-hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.editor-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #facc15;
+  color: #1e1b4b;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 12px 26px;
+  border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(250, 204, 21, 0.35);
+  transition: all 0.2s ease;
+}
+
+.editor-primary-btn:hover {
+  background: #fde047;
+  transform: translateY(-2px);
+}
+
+.editor-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 24px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.editor-secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ---------------- Common Block Headers ---------------- */
+.editor-block-header-text {
+  margin-bottom: 20px;
+}
+
+.editor-pdf-block,
+.editor-media-block,
+.editor-coursegrid-block {
+  padding: 36px 32px;
+}
+
+.editor-block-title {
+  font-size: 26px;
+  font-weight: 850;
+  color: #201657;
+  margin: 0 0 8px;
+}
+
+.editor-block-desc {
+  font-size: 15px;
+  color: #5d537f;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ---------------- PDF Block View ---------------- */
+.editor-pdf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.editor-pdf-frame-wrapper {
+  background: #1e1e24;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-pdf-iframe {
+  width: 100%;
+  flex: 1;
+  border: none;
+  background: #fff;
+}
+
+.editor-pdf-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #2b2b36;
+  color: #e2e8f0;
+  font-size: 12px;
+}
+
+.editor-open-link-btn {
+  color: #93c5fd;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+/* ---------------- Media Block View ---------------- */
+.editor-media-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.editor-media-badge.badge-video {
+  color: #0369a1;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+}
+
+.editor-media-badge.badge-slides {
+  color: #ca8a04;
+  background: #fefce8;
+  border: 1px solid #fef08a;
+}
+
+.editor-media-aspect {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px rgba(37, 21, 92, 0.12);
+  background: #000;
+}
+
+.editor-media-aspect.aspect-16-9 {
+  padding-bottom: 56.25%;
+}
+
+.editor-media-aspect.aspect-4-3 {
+  padding-bottom: 75%;
+}
+
+.editor-media-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* ---------------- Course Grid Block View ---------------- */
+.editor-course-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.editor-course-grid.grid-cols-2 {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.editor-course-grid.grid-cols-3 {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.editor-course-grid.grid-cols-4 {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+/* Empty Placeholder in Edit Mode */
+.editor-empty-placeholder {
+  border: 2px dashed #cbd5e1;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.editor-empty-placeholder .placeholder-icon {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.editor-empty-placeholder h3 {
+  margin: 0 0 6px;
+  color: #334155;
+  font-size: 18px;
+}
+
+.editor-empty-placeholder p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ---------------- Settings Modal ---------------- */
+.editor-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 12, 43, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.editor-modal-container {
+  background: #ffffff;
+  width: 100%;
+  max-width: 680px;
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(27, 14, 75, 0.3);
+  overflow: hidden;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: modal-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.editor-modal-header {
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #f7f4fe, #eee9fc);
+  border-bottom: 1px solid rgba(84, 52, 174, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-block-badge {
+  font-size: 12px;
+  font-weight: 800;
+  background: #5434ae;
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.editor-modal-header h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #201657;
+  margin: 0;
+}
+
+.modal-close-btn {
+  background: #fff;
+  border: 1px solid rgba(84, 52, 174, 0.2);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: #5d537f;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s ease;
+}
+
+.modal-close-btn:hover {
+  background: #f1edfd;
+  color: #201657;
+}
+
+.editor-modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Form Controls */
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #35218b;
+  display: flex;
+  flex-direction: column;
+}
+
+.label-tip {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6e50c8;
+  margin-top: 2px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="url"],
+.form-group textarea,
+.form-group select {
+  padding: 10px 14px;
+  font-size: 14px;
+  border: 1.5px solid #dcd5f2;
+  border-radius: 10px;
+  outline: none;
+  transition: all 0.2s ease;
+  background: #faf8ff;
+  color: #242047;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: #5434ae;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(84, 52, 174, 0.12);
+}
+
+.form-row {
+  display: flex;
+  gap: 14px;
+}
+
+.form-row > * {
+  flex: 1;
+}
+
+.embed-preview-alert {
+  display: flex;
+  gap: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #065f46;
+}
+
+.embed-preview-alert .check-icon {
+  font-weight: 900;
+  color: #059669;
+}
+
+.embed-preview-alert code {
+  display: block;
+  margin-top: 4px;
+  word-break: break-all;
+  font-family: monospace;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Course Items Editor */
+.course-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.btn-add-item {
+  font-size: 12px;
+  font-weight: 700;
+  background: #5434ae;
+  color: #fff;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-add-item:hover {
+  background: #43288f;
+}
+
+.course-items-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.course-item-row {
+  background: #f8f6fc;
+  border: 1px solid #e2dbf5;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.course-item-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.course-item-num {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6e50c8;
+}
+
+.input-course-title {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid #dcd5f2;
+  border-radius: 6px;
+}
+
+.select-accent {
+  padding: 6px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid #dcd5f2;
+}
+
+.btn-delete-item {
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.course-item-fields {
+  display: flex;
+  gap: 6px;
+}
+
+.course-item-fields input {
+  flex: 1;
+  padding: 5px 8px;
+  font-size: 12px;
+  border: 1px solid #dcd5f2;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.modal-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #eee9fc;
+}
+
+.btn-cancel {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid #dcd5f2;
+  background: #fff;
+  color: #5d537f;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-save {
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  background: #5434ae;
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(84, 52, 174, 0.25);
+}
+
+.btn-save:hover {
+  background: #43288f;
+}
+
+/* ---------------- Student Mode Clean Presentation ---------------- */
+.editor-canvas.canvas-student .editor-pdf-block,
+.editor-canvas.canvas-student .editor-media-block,
+.editor-canvas.canvas-student .editor-coursegrid-block {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
