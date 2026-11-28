@@ -1,15 +1,23 @@
 import { useState } from 'react'
 import type {
+  AccordionBlockData,
+  AccordionItem,
   BlockDataMap,
   BlockType,
+  ColumnCardItem,
+  ColumnsBlockData,
   CourseCardItem,
   CourseGridBlockData,
   EditorBlock,
+  GalleryImageItem,
   HeroBlockData,
+  ImageGalleryBlockData,
   MediaBlockData,
   PdfBlockData,
+  RichTextBlockData,
 } from '../../types/editor'
 import {
+  convertGoogleDriveImageUrl,
   convertGoogleDriveUrl,
   detectMediaType,
   resolveMediaEmbedUrl,
@@ -77,6 +85,50 @@ export function BlockSettingsModal({
             />
           )}
 
+          {block.type === 'richText' && (
+            <RichTextSettingsForm
+              initialData={block.data as RichTextBlockData}
+              onSave={(data) => {
+                onSave(block.id, data)
+                onClose()
+              }}
+              onCancel={onClose}
+            />
+          )}
+
+          {block.type === 'imageGallery' && (
+            <ImageGallerySettingsForm
+              initialData={block.data as ImageGalleryBlockData}
+              onSave={(data) => {
+                onSave(block.id, data)
+                onClose()
+              }}
+              onCancel={onClose}
+            />
+          )}
+
+          {block.type === 'columns' && (
+            <ColumnsSettingsForm
+              initialData={block.data as ColumnsBlockData}
+              onSave={(data) => {
+                onSave(block.id, data)
+                onClose()
+              }}
+              onCancel={onClose}
+            />
+          )}
+
+          {block.type === 'accordion' && (
+            <AccordionSettingsForm
+              initialData={block.data as AccordionBlockData}
+              onSave={(data) => {
+                onSave(block.id, data)
+                onClose()
+              }}
+              onCancel={onClose}
+            />
+          )}
+
           {block.type === 'courseGrid' && (
             <CourseGridSettingsForm
               initialData={block.data as CourseGridBlockData}
@@ -97,10 +149,18 @@ function getBlockTypeName(type: BlockType): string {
   switch (type) {
     case 'hero':
       return '✨ Hero Banner'
+    case 'richText':
+      return '📝 ข้อความ & ประกาศ'
+    case 'imageGallery':
+      return '🖼️ ภาพสไลด์ / แกลเลอรี'
+    case 'columns':
+      return '📐 เลย์เอาต์ 2–3 คอลัมน์'
     case 'pdf':
       return '📄 Google Drive PDF'
     case 'media':
-      return '🎬 สื่อวิดีโอ / สไลด์'
+      return '🎬 วิดีโอ / สไลด์ / Canva / Forms'
+    case 'accordion':
+      return '📑 กล่องพับเก็บเนื้อหา'
     case 'courseGrid':
       return '📚 กริดห้องเรียน'
     default:
@@ -416,7 +476,9 @@ function MediaSettingsForm({
           >
             <option value="auto">ตรวจจับอัตโนมัติ (Auto-detect)</option>
             <option value="youtube">YouTube Video</option>
-            <option value="slides">Google Slides Presentation</option>
+            <option value="slides">Google Slides</option>
+            <option value="canva">Canva Design</option>
+            <option value="forms">Google Forms</option>
           </select>
         </div>
         <div className="form-group">
@@ -663,6 +725,561 @@ function CourseGridSettingsForm({
                   placeholder="ลิงก์ เช่น /classrooms/..."
                   onChange={(e) =>
                     handleUpdateCourse(idx, { ...course, link: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="modal-form-actions">
+        <button type="button" className="btn-cancel" onClick={onCancel}>
+          ยกเลิก
+        </button>
+        <button type="submit" className="btn-save">
+          บันทึกการแก้ไข
+        </button>
+      </div>
+    </form>
+  )
+}
+
+
+// ----------------- Rich Text Form -----------------
+function RichTextSettingsForm({
+  initialData,
+  onSave,
+  onCancel,
+}: {
+  initialData: RichTextBlockData
+  onSave: (data: RichTextBlockData) => void
+  onCancel: () => void
+}) {
+  const [formData, setFormData] = useState<RichTextBlockData>({ ...initialData })
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(formData)
+      }}
+      className="editor-form"
+    >
+      <div className="form-row">
+        <div className="form-group">
+          <label>ป้ายข้อความเล็กด้านบน (Eyebrow)</label>
+          <input
+            type="text"
+            value={formData.eyebrow || ''}
+            onChange={(e) => setFormData({ ...formData, eyebrow: e.target.value })}
+            placeholder="เช่น ประกาศ / บทนำ"
+          />
+        </div>
+        <div className="form-group">
+          <label>สไตล์กล่อง</label>
+          <select
+            value={formData.style || 'clean'}
+            onChange={(e) =>
+              setFormData({ ...formData, style: e.target.value as RichTextBlockData['style'] })
+            }
+          >
+            <option value="clean">ขาวคลีน (Clean Bento)</option>
+            <option value="callout">ม่วงอ่อนเน้นข้อความ (Purple Callout)</option>
+            <option value="gold">ครีมทองประกาศเด่น (Gold Highlight)</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="form-row">
+        <div className="form-group" style={{ flex: 2 }}>
+          <label>หัวข้อ (Heading)</label>
+          <input
+            type="text"
+            required
+            value={formData.heading}
+            onChange={(e) => setFormData({ ...formData, heading: e.target.value })}
+          />
+        </div>
+        <div className="form-group" style={{ flex: 1 }}>
+          <label>การจัดวาง</label>
+          <select
+            value={formData.align || 'left'}
+            onChange={(e) =>
+              setFormData({ ...formData, align: e.target.value as RichTextBlockData['align'] })
+            }
+          >
+            <option value="left">ชิดซ้าย</option>
+            <option value="center">กึ่งกลาง</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="form-group">
+        <label>เนื้อหา (กด Enter เพื่อขึ้นย่อหน้าใหม่ได้)</label>
+        <textarea
+          rows={5}
+          value={formData.body}
+          onChange={(e) => setFormData({ ...formData, body: e.target.value })}
+          placeholder="พิมพ์คำอธิบาย รายละเอียดกิจกรรม หรือประกาศที่นี่..."
+        />
+      </div>
+
+      <div className="form-row">
+        <div className="form-group">
+          <label>ข้อความปุ่ม (ถ้ามี)</label>
+          <input
+            type="text"
+            value={formData.ctaText || ''}
+            onChange={(e) => setFormData({ ...formData, ctaText: e.target.value })}
+            placeholder="เช่น อ่านเพิ่มเติม"
+          />
+        </div>
+        <div className="form-group">
+          <label>ลิงก์ปุ่ม (URL หรือ /path)</label>
+          <input
+            type="text"
+            value={formData.ctaLink || ''}
+            onChange={(e) => setFormData({ ...formData, ctaLink: e.target.value })}
+            placeholder="/classrooms หรือ https://..."
+          />
+        </div>
+      </div>
+
+      <div className="modal-form-actions">
+        <button type="button" className="btn-cancel" onClick={onCancel}>
+          ยกเลิก
+        </button>
+        <button type="submit" className="btn-save">
+          บันทึกการแก้ไข
+        </button>
+      </div>
+    </form>
+  )
+}
+
+// ----------------- Image Gallery / Slider Form -----------------
+function ImageGallerySettingsForm({
+  initialData,
+  onSave,
+  onCancel,
+}: {
+  initialData: ImageGalleryBlockData
+  onSave: (data: ImageGalleryBlockData) => void
+  onCancel: () => void
+}) {
+  const [formData, setFormData] = useState<ImageGalleryBlockData>({
+    ...initialData,
+    images: (initialData.images || []).map((img) => ({ ...img })),
+  })
+
+  const addImage = () => {
+    const item: GalleryImageItem = {
+      id: `img-${Date.now()}`,
+      imageUrl: '/assets/images/banner-classrooms.png',
+      title: 'ภาพกิจกรรมใหม่',
+      caption: 'คำบรรยายใต้ภาพ',
+    }
+    setFormData((prev) => ({ ...prev, images: [...prev.images, item] }))
+  }
+
+  const updateImage = (idx: number, updated: GalleryImageItem) => {
+    setFormData((prev) => {
+      const next = [...prev.images]
+      next[idx] = updated
+      return { ...prev, images: next }
+    })
+  }
+
+  const removeImage = (idx: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== idx),
+    }))
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(formData)
+      }}
+      className="editor-form"
+    >
+      <div className="form-row">
+        <div className="form-group" style={{ flex: 2 }}>
+          <label>หัวข้ออัลบั้ม / สไลด์ภาพ</label>
+          <input
+            type="text"
+            value={formData.title}
+            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+            placeholder="เช่น ภาพกิจกรรมและผลงานนักเรียน"
+          />
+        </div>
+        <div className="form-group" style={{ flex: 1 }}>
+          <label>รูปแบบการแสดงผล</label>
+          <select
+            value={formData.layout || 'carousel'}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                layout: e.target.value as ImageGalleryBlockData['layout'],
+              })
+            }
+          >
+            <option value="carousel">ภาพสไลด์เลื่อนซ้าย-ขวา (Carousel)</option>
+            <option value="grid">แกลเลอรีกริด (Grid + ซูม)</option>
+          </select>
+        </div>
+      </div>
+
+      {formData.layout === 'grid' && (
+        <div className="form-group">
+          <label>จำนวนคอลัมน์แกลเลอรี</label>
+          <select
+            value={formData.columns || 3}
+            onChange={(e) =>
+              setFormData({ ...formData, columns: Number(e.target.value) as 2 | 3 })
+            }
+          >
+            <option value={2}>2 คอลัมน์</option>
+            <option value={3}>3 คอลัมน์</option>
+          </select>
+        </div>
+      )}
+
+      <div className="form-group">
+        <div className="course-list-header">
+          <label>
+            รายการรูปภาพ ({formData.images.length} รูป)
+            <span className="label-tip">
+              * วางลิงก์แชร์รูปจาก Google Drive (ตั้งค่าทุกคนที่มีลิงก์ดูได้) หรือ URL รูปภาพโดยตรงได้เลย
+            </span>
+          </label>
+          <button type="button" className="btn-add-item" onClick={addImage}>
+            ➕ เพิ่มรูปภาพ
+          </button>
+        </div>
+
+        <div className="course-items-editor">
+          {formData.images.map((img, idx) => (
+            <div className="course-item-row" key={img.id}>
+              <div className="course-item-top">
+                <span className="course-item-num">#{idx + 1}</span>
+                <input
+                  type="text"
+                  className="input-course-title"
+                  value={img.title}
+                  placeholder="ชื่อภาพ"
+                  onChange={(e) => updateImage(idx, { ...img, title: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="btn-delete-item"
+                  onClick={() => removeImage(idx)}
+                  title="ลบรูปนี้"
+                >
+                  🗑
+                </button>
+              </div>
+              <div className="course-item-fields">
+                <input
+                  type="text"
+                  style={{ flex: 2 }}
+                  value={img.imageUrl}
+                  placeholder="วางลิงก์ Google Drive หรือ https://..."
+                  onChange={(e) =>
+                    updateImage(idx, {
+                      ...img,
+                      imageUrl: convertGoogleDriveImageUrl(e.target.value),
+                    })
+                  }
+                />
+                <input
+                  type="text"
+                  style={{ flex: 1 }}
+                  value={img.caption || ''}
+                  placeholder="คำบรรยายใต้ภาพ"
+                  onChange={(e) => updateImage(idx, { ...img, caption: e.target.value })}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="modal-form-actions">
+        <button type="button" className="btn-cancel" onClick={onCancel}>
+          ยกเลิก
+        </button>
+        <button type="submit" className="btn-save">
+          บันทึกการแก้ไข
+        </button>
+      </div>
+    </form>
+  )
+}
+
+// ----------------- 2-3 Columns Layout Form -----------------
+function ColumnsSettingsForm({
+  initialData,
+  onSave,
+  onCancel,
+}: {
+  initialData: ColumnsBlockData
+  onSave: (data: ColumnsBlockData) => void
+  onCancel: () => void
+}) {
+  const [formData, setFormData] = useState<ColumnsBlockData>({
+    ...initialData,
+    items: (initialData.items || []).map((c) => ({ ...c })),
+  })
+
+  const addItem = () => {
+    const next: ColumnCardItem = {
+      id: `col-${Date.now()}`,
+      icon: '✨',
+      title: 'หัวข้อคอลัมน์ใหม่',
+      description: 'รายละเอียดเนื้อหาในคอลัมน์นี้',
+      linkText: 'เปิดดู',
+      linkUrl: '/classrooms',
+    }
+    setFormData((prev) => ({ ...prev, items: [...prev.items, next] }))
+  }
+
+  const updateItem = (idx: number, updated: ColumnCardItem) => {
+    setFormData((prev) => {
+      const next = [...prev.items]
+      next[idx] = updated
+      return { ...prev, items: next }
+    })
+  }
+
+  const deleteItem = (idx: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      items: prev.items.filter((_, i) => i !== idx),
+    }))
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(formData)
+      }}
+      className="editor-form"
+    >
+      <div className="form-row">
+        <div className="form-group" style={{ flex: 2 }}>
+          <label>หัวข้อ Section (ไม่ใส่ก็ได้)</label>
+          <input
+            type="text"
+            value={formData.sectionTitle || ''}
+            onChange={(e) => setFormData({ ...formData, sectionTitle: e.target.value })}
+            placeholder="เช่น ผลงานเด่นและสื่อการสอน"
+          />
+        </div>
+        <div className="form-group" style={{ flex: 1 }}>
+          <label>จำนวนคอลัมน์</label>
+          <select
+            value={formData.columns || 2}
+            onChange={(e) =>
+              setFormData({ ...formData, columns: Number(e.target.value) as 2 | 3 })
+            }
+          >
+            <option value={2}>2 คอลัมน์</option>
+            <option value={3}>3 คอลัมน์</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="form-group">
+        <div className="course-list-header">
+          <label>รายการการ์ดคอลัมน์ ({formData.items.length} กล่อง)</label>
+          <button type="button" className="btn-add-item" onClick={addItem}>
+            ➕ เพิ่มกล่อง
+          </button>
+        </div>
+
+        <div className="course-items-editor">
+          {formData.items.map((item, idx) => (
+            <div className="course-item-row" key={item.id}>
+              <div className="course-item-top">
+                <span className="course-item-num">#{idx + 1}</span>
+                <input
+                  type="text"
+                  className="input-course-title"
+                  value={item.title}
+                  placeholder="หัวข้อ"
+                  onChange={(e) => updateItem(idx, { ...item, title: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="btn-delete-item"
+                  onClick={() => deleteItem(idx)}
+                  title="ลบ"
+                >
+                  🗑
+                </button>
+              </div>
+              <div className="course-item-fields">
+                <input
+                  type="text"
+                  style={{ flex: 2 }}
+                  value={item.description}
+                  placeholder="คำอธิบาย"
+                  onChange={(e) => updateItem(idx, { ...item, description: e.target.value })}
+                />
+                <input
+                  type="text"
+                  style={{ flex: 1 }}
+                  value={item.imageUrl || ''}
+                  placeholder="ลิงก์รูปภาพ Drive/URL (ถ้ามี)"
+                  onChange={(e) =>
+                    updateItem(idx, {
+                      ...item,
+                      imageUrl: convertGoogleDriveImageUrl(e.target.value),
+                    })
+                  }
+                />
+              </div>
+              <div className="course-item-fields" style={{ marginTop: 6 }}>
+                <input
+                  type="text"
+                  value={item.linkText || ''}
+                  placeholder="ข้อความลิงก์ เช่น เปิดดู"
+                  onChange={(e) => updateItem(idx, { ...item, linkText: e.target.value })}
+                />
+                <input
+                  type="text"
+                  value={item.linkUrl || ''}
+                  placeholder="ลิงก์ปลายทาง URL หรือ /path"
+                  onChange={(e) => updateItem(idx, { ...item, linkUrl: e.target.value })}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="modal-form-actions">
+        <button type="button" className="btn-cancel" onClick={onCancel}>
+          ยกเลิก
+        </button>
+        <button type="submit" className="btn-save">
+          บันทึกการแก้ไข
+        </button>
+      </div>
+    </form>
+  )
+}
+
+// ----------------- Accordion / Collapsible Form -----------------
+function AccordionSettingsForm({
+  initialData,
+  onSave,
+  onCancel,
+}: {
+  initialData: AccordionBlockData
+  onSave: (data: AccordionBlockData) => void
+  onCancel: () => void
+}) {
+  const [formData, setFormData] = useState<AccordionBlockData>({
+    ...initialData,
+    items: (initialData.items || []).map((i) => ({ ...i })),
+  })
+
+  const addItem = () => {
+    const next: AccordionItem = {
+      id: `acc-${Date.now()}`,
+      title: 'หัวข้อใหม่',
+      content: 'รายละเอียดเนื้อหาที่จะแสดงเมื่อคลิกเปิด...',
+    }
+    setFormData((prev) => ({ ...prev, items: [...prev.items, next] }))
+  }
+
+  const updateItem = (idx: number, updated: AccordionItem) => {
+    setFormData((prev) => {
+      const next = [...prev.items]
+      next[idx] = updated
+      return { ...prev, items: next }
+    })
+  }
+
+  const deleteItem = (idx: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      items: prev.items.filter((_, i) => i !== idx),
+    }))
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(formData)
+      }}
+      className="editor-form"
+    >
+      <div className="form-group">
+        <label>หัวข้อกลุ่มเนื้อหา (Section Title)</label>
+        <input
+          type="text"
+          required
+          value={formData.sectionTitle}
+          onChange={(e) => setFormData({ ...formData, sectionTitle: e.target.value })}
+          placeholder="เช่น หน่วยการเรียนรู้ / คำถามที่พบบ่อย"
+        />
+      </div>
+
+      <div className="form-group">
+        <div className="course-list-header">
+          <label>หัวข้อพับเก็บ ({formData.items.length} รายการ)</label>
+          <button type="button" className="btn-add-item" onClick={addItem}>
+            ➕ เพิ่มหัวข้อ
+          </button>
+        </div>
+
+        <div className="course-items-editor">
+          {formData.items.map((item, idx) => (
+            <div className="course-item-row" key={item.id}>
+              <div className="course-item-top">
+                <span className="course-item-num">#{idx + 1}</span>
+                <input
+                  type="text"
+                  className="input-course-title"
+                  value={item.title}
+                  placeholder="ชื่อหัวข้อ"
+                  onChange={(e) => updateItem(idx, { ...item, title: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="btn-delete-item"
+                  onClick={() => deleteItem(idx)}
+                >
+                  🗑
+                </button>
+              </div>
+              <div className="course-item-fields">
+                <input
+                  type="text"
+                  style={{ flex: 2 }}
+                  value={item.content}
+                  placeholder="รายละเอียดเมื่อคลิกเปิด"
+                  onChange={(e) => updateItem(idx, { ...item, content: e.target.value })}
+                />
+                <input
+                  type="text"
+                  style={{ flex: 1 }}
+                  value={item.linkUrl || ''}
+                  placeholder="ลิงก์แนบ (ถ้ามี)"
+                  onChange={(e) =>
+                    updateItem(idx, {
+                      ...item,
+                      linkUrl: e.target.value,
+                      linkText: item.linkText || 'เปิดลิงก์',
+                    })
                   }
                 />
               </div>

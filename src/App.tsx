@@ -9,6 +9,7 @@ import AboutPage from './pages/AboutPage'
 import ClassroomDetailPage from './pages/ClassroomDetailPage'
 import ClassroomsPage from './pages/ClassroomsPage'
 import DownloadsPage from './pages/DownloadsPage'
+import DynamicPageView from './pages/DynamicPageView'
 import HomePage from './pages/HomePage'
 import LessonsPage from './pages/LessonsPage'
 import LoginPage from './pages/LoginPage'
@@ -57,6 +58,7 @@ function App() {
           <Route path="media" element={<MediaPage />} />
           <Route path="downloads" element={<DownloadsPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="p/:slug" element={<DynamicPageView />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="/login" element={<LoginPage />} />

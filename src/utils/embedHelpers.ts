@@ -1,22 +1,15 @@
 /**
  * Converts a Google Drive sharing URL into an iframe-embeddable /preview URL.
- * Supports:
- * - https://drive.google.com/file/d/{FILE_ID}/view?usp=sharing
- * - https://drive.google.com/file/d/{FILE_ID}/edit
- * - https://drive.google.com/file/d/{FILE_ID}/preview
- * - https://drive.google.com/open?id={FILE_ID}
  */
 export function convertGoogleDriveUrl(url: string): string {
   if (!url || typeof url !== 'string') return ''
   const trimmed = url.trim()
 
-  // Match /file/d/{ID}
   const fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)
   if (fileIdMatch && fileIdMatch[1]) {
     return `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`
   }
 
-  // Match ?id={ID} or &id={ID}
   const queryIdMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/)
   if (queryIdMatch && queryIdMatch[1]) {
     return `https://drive.google.com/file/d/${queryIdMatch[1]}/preview`
@@ -26,36 +19,48 @@ export function convertGoogleDriveUrl(url: string): string {
 }
 
 /**
+ * Converts a Google Drive image sharing URL into a direct displayable image URL
+ * (using Drive's reliable lh3 thumbnail endpoint so images load cleanly in <img> tags).
+ */
+export function convertGoogleDriveImageUrl(url: string): string {
+  if (!url || typeof url !== 'string') return ''
+  const trimmed = url.trim()
+
+  const fileIdMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)
+  if (fileIdMatch && fileIdMatch[1]) {
+    return `https://lh3.googleusercontent.com/d/${fileIdMatch[1]}=w1600`
+  }
+
+  const queryIdMatch = trimmed.match(/drive\.google\.com\/.*[?&]id=([a-zA-Z0-9_-]+)/)
+  if (queryIdMatch && queryIdMatch[1]) {
+    return `https://lh3.googleusercontent.com/d/${queryIdMatch[1]}=w1600`
+  }
+
+  return trimmed
+}
+
+/**
  * Converts YouTube watch, short, or share URLs into embed URLs.
- * Supports:
- * - https://www.youtube.com/watch?v={ID}
- * - https://youtu.be/{ID}
- * - https://www.youtube.com/shorts/{ID}
- * - https://www.youtube.com/embed/{ID}
  */
 export function convertYouTubeUrl(url: string): string {
   if (!url || typeof url !== 'string') return ''
   const trimmed = url.trim()
 
-  // Short URL youtu.be/{ID}
   const shortMatch = trimmed.match(/youtu\.be\/([a-zA-Z0-9_-]+)/)
   if (shortMatch && shortMatch[1]) {
     return `https://www.youtube-nocookie.com/embed/${shortMatch[1]}`
   }
 
-  // Shorts youtube.com/shorts/{ID}
   const shortsMatch = trimmed.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]+)/)
   if (shortsMatch && shortsMatch[1]) {
     return `https://www.youtube-nocookie.com/embed/${shortsMatch[1]}`
   }
 
-  // Standard watch?v={ID}
   const watchMatch = trimmed.match(/[?&]v=([a-zA-Z0-9_-]+)/)
   if (watchMatch && watchMatch[1]) {
     return `https://www.youtube-nocookie.com/embed/${watchMatch[1]}`
   }
 
-  // Direct embed
   const embedMatch = trimmed.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]+)/)
   if (embedMatch && embedMatch[1]) {
     return `https://www.youtube-nocookie.com/embed/${embedMatch[1]}`
@@ -66,9 +71,6 @@ export function convertYouTubeUrl(url: string): string {
 
 /**
  * Converts Google Slides sharing URL into an embed URL.
- * Supports:
- * - https://docs.google.com/presentation/d/{ID}/edit...
- * - https://docs.google.com/presentation/d/{ID}/pub...
  */
 export function convertGoogleSlidesUrl(url: string): string {
   if (!url || typeof url !== 'string') return ''
@@ -83,26 +85,56 @@ export function convertGoogleSlidesUrl(url: string): string {
 }
 
 /**
- * Automatically detects whether an input URL is YouTube, Google Slides, or generic.
+ * Converts Canva design sharing URL into an embed URL.
  */
-export function detectMediaType(url: string): 'youtube' | 'slides' | 'auto' {
+export function convertCanvaUrl(url: string): string {
+  if (!url || typeof url !== 'string') return ''
+  const trimmed = url.trim()
+  if (trimmed.includes('canva.com/design/')) {
+    const base = trimmed.split('?')[0].replace(/\/edit$|\/watch$/, '/view')
+    return `${base}?embed`
+  }
+  return trimmed
+}
+
+/**
+ * Converts Google Forms sharing URL into an embedded viewform URL.
+ */
+export function convertGoogleFormsUrl(url: string): string {
+  if (!url || typeof url !== 'string') return ''
+  const trimmed = url.trim()
+  if (trimmed.includes('docs.google.com/forms/')) {
+    const clean = trimmed.split('?')[0].replace(/\/edit$/, '/viewform')
+    return `${clean}?embedded=true`
+  }
+  return trimmed
+}
+
+/**
+ * Automatically detects whether an input URL is YouTube, Google Slides, Canva, Forms, or generic.
+ */
+export function detectMediaType(url: string): 'youtube' | 'slides' | 'canva' | 'forms' | 'auto' {
   if (!url) return 'auto'
   const lower = url.toLowerCase()
   if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'youtube'
   if (lower.includes('docs.google.com/presentation')) return 'slides'
+  if (lower.includes('canva.com/design')) return 'canva'
+  if (lower.includes('docs.google.com/forms')) return 'forms'
   return 'auto'
 }
 
 /**
- * Unified embed converter for media items.
+ * Unified embed converter for media items (YouTube, Slides, Canva, Google Forms, Drive, Padlet, Wordwall).
  */
-export function resolveMediaEmbedUrl(url: string, type: 'youtube' | 'slides' | 'auto'): string {
+export function resolveMediaEmbedUrl(
+  url: string,
+  type: 'youtube' | 'slides' | 'canva' | 'forms' | 'auto' = 'auto',
+): string {
   const resolvedType = type === 'auto' ? detectMediaType(url) : type
-  if (resolvedType === 'youtube') {
-    return convertYouTubeUrl(url)
-  }
-  if (resolvedType === 'slides') {
-    return convertGoogleSlidesUrl(url)
-  }
+  if (resolvedType === 'youtube') return convertYouTubeUrl(url)
+  if (resolvedType === 'slides') return convertGoogleSlidesUrl(url)
+  if (resolvedType === 'canva') return convertCanvaUrl(url)
+  if (resolvedType === 'forms') return convertGoogleFormsUrl(url)
+  if (url.includes('drive.google.com')) return convertGoogleDriveUrl(url)
   return url.trim()
 }

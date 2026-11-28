@@ -1,65 +1,87 @@
-import PageHero from '../components/PageHero'
-import PageContainer from '../components/layout/PageContainer'
+import { Link } from 'react-router-dom'
+import { SubpageHero } from '../components/bento/SubpageHero'
 
 function AboutPage() {
   return (
-    <>
-      <PageHero
-        title="เกี่ยวกับครู"
-        description="ทำความรู้จักครูเภาและแนวคิดเบื้องหลังพื้นที่เรียนรู้ KDC KRUPAO"
+    <main className="sub-bento-page">
+      <SubpageHero
+        eyebrow="✨ แฟ้มผลงาน & ข้อมูลผู้สอน"
+        title="เกี่ยวกับครูเภา"
+        description="ทำความรู้จักครูเภา โรงเรียนคิชฌกูฏวิทยา และแนวคิดเบื้องหลังห้องเรียนดิจิทัล KDC KRUPAO"
+        bgImage="/assets/images/banner-library.png"
+        action={{ label: 'เข้าสู่ห้องเรียน ›', to: '/classrooms' }}
       />
-      <main className="subpage-main">
-        <PageContainer>
-          <section className="teacher-profile" aria-labelledby="teacher-name">
-            <div className="teacher-placeholder" aria-label="ตำแหน่งสำหรับรูปครู">
-              <span>ค</span>
-              <small>รูปครู</small>
-            </div>
-            <div className="teacher-intro">
-              <p className="section-kicker">ผู้สร้างห้องเรียน</p>
-              <h2 id="teacher-name">ครูเภา</h2>
-              <p>
-                ยินดีต้อนรับสู่ KDC KRUPAO พื้นที่เรียนรู้ภาษาไทยที่ตั้งใจทำให้บทเรียน
-                เข้าใจง่าย สนุก และเชื่อมโยงกับชีวิตของผู้เรียน
-              </p>
-              <div className="subject-chips" aria-label="รายวิชาที่สอน">
-                <span>ภาษาไทย</span>
-                <span>วรรณคดีไทย</span>
-                <span>การอ่านและการเขียน</span>
-              </div>
-            </div>
-          </section>
 
-          <div className="about-grid">
-            <section>
-              <span className="about-symbol" aria-hidden="true">K</span>
-              <h2>แนวคิดของ KDC KRUPAO</h2>
-              <p>
-                ห้องเรียนดิจิทัลควรเป็นพื้นที่ที่ผู้เรียนรู้สึกสบายใจ กล้าลอง และค้นพบ
-                วิธีเรียนรู้ที่เหมาะกับตนเอง ผ่านเนื้อหาที่ชัดเจนและกิจกรรมที่มีความหมาย
-              </p>
-            </section>
-            <section>
-              <span className="about-symbol" aria-hidden="true">D</span>
-              <h2>เป้าหมายของ Digital Classroom</h2>
-              <p>
-                รวบรวมบทเรียน สื่อ และใบงานให้เข้าถึงได้ง่าย ส่งเสริมการเรียนรู้ต่อเนื่อง
-                ทั้งในห้องเรียนและนอกเวลาเรียน
-              </p>
-            </section>
-            <section className="contact-panel">
-              <span className="about-symbol" aria-hidden="true">ต</span>
-              <h2>ช่องทางติดต่อ</h2>
-              <p>ข้อมูลติดต่อจะเพิ่มเมื่อพร้อมใช้งาน</p>
-              <dl>
-                <div><dt>อีเมล</dt><dd>รอเพิ่มข้อมูล</dd></div>
-                <div><dt>ห้องพักครู</dt><dd>รอเพิ่มข้อมูล</dd></div>
-              </dl>
-            </section>
+      <section className="bento-card sub-about-profile" aria-labelledby="teacher-name">
+        <div className="about-avatar-card">
+          <img
+            src="/assets/images/logo-โรงเรียน.png"
+            alt="ตราโรงเรียนคิชฌกูฏวิทยา"
+            className="about-school-emblem"
+          />
+          <span className="about-school-label">โรงเรียนคิชฌกูฏวิทยา</span>
+        </div>
+
+        <div className="about-profile-copy">
+          <span className="sub-about-eyebrow">ครูผู้สอนกลุ่มสาระการเรียนรู้ภาษาไทย</span>
+          <h2 id="teacher-name">ครูเภา (KDC KRUPAO)</h2>
+          <p>
+            ยินดีต้อนรับสู่ KDC KRUPAO พื้นที่เรียนรู้ภาษาไทยออนไลน์และแฟ้มรวมผลงานนวัตกรรมการสอน
+            ที่ตั้งใจออกแบบให้บทเรียนเข้าใจง่าย สนุก มีชีวิตชีวา และเชื่อมโยงกับชีวิตจริงของผู้เรียน
+          </p>
+          <div className="about-chip-row" aria-label="รายวิชาที่สอน">
+            <span>ภาษาไทย</span>
+            <span>วรรณคดีไทย</span>
+            <span>การอ่านเชิงวิเคราะห์</span>
+            <span>การเขียนสร้างสรรค์</span>
+            <span>สื่อและนวัตกรรม</span>
           </div>
-        </PageContainer>
-      </main>
-    </>
+        </div>
+      </section>
+
+      <section className="sub-about-grid">
+        <article className="bento-card sub-about-box accent-purple">
+          <span className="about-box-icon" aria-hidden="true">K</span>
+          <h3>แนวคิดของ KDC KRUPAO</h3>
+          <p>
+            ห้องเรียนดิจิทัลควรเป็นพื้นที่ที่ผู้เรียนรู้สึกสบายใจ กล้าคิด กล้าทดลอง
+            และค้นพบวิธีเรียนรู้ที่เหมาะกับตนเองผ่านสื่อที่ชัดเจนและกิจกรรมที่มีความหมาย
+          </p>
+        </article>
+
+        <article className="bento-card sub-about-box accent-gold">
+          <span className="about-box-icon" aria-hidden="true">D</span>
+          <h3>เป้าหมายของ Digital Classroom</h3>
+          <p>
+            รวบรวมบทเรียน วิดีโอ นวัตกรรมการสอน ใบงาน PDF และผลงานกิจกรรมไว้ครบในที่เดียว
+            ส่งเสริมการเรียนรู้ต่อเนื่องทั้งในห้องเรียนและนอกเวลาเรียน
+          </p>
+        </article>
+
+        <article className="bento-card sub-about-box accent-rose">
+          <span className="about-box-icon" aria-hidden="true">C</span>
+          <h3>ช่องทางติดต่อครูผู้สอน</h3>
+          <dl className="about-contact-dl">
+            <div>
+              <dt>โรงเรียน</dt>
+              <dd>โรงเรียนคิชฌกูฏวิทยา</dd>
+            </div>
+            <div>
+              <dt>อีเมล</dt>
+              <dd>paopornpimon@gmail.com</dd>
+            </div>
+            <div>
+              <dt>ระบบจัดการเว็บ</dt>
+              <dd>
+                <Link to="/admin/editor" className="about-studio-link">
+                  เปิด KDC Studio Editor ›
+                </Link>
+              </dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+    </main>
   )
 }
 

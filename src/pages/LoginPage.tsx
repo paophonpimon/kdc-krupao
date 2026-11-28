@@ -6,37 +6,73 @@ function LoginPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setStatus('ระบบเข้าสู่ระบบอยู่ระหว่างการพัฒนา ยังไม่มีการส่งหรือบันทึกข้อมูล')
+    setStatus('ระบบสมาชิกนักเรียนอยู่ระหว่างพัฒนา — สำหรับครูผู้สอน กรุณาใช้ปุ่ม "เข้าสู่ระบบครู (KDC Studio)" ด้านล่าง')
   }
 
   return (
-    <main className="login-page">
-      <section className="login-card" aria-labelledby="login-title">
-        <Link className="login-brand" to="/" aria-label="กลับหน้าแรก KDC KRUPAO">
-          <span className="brand-mark" aria-hidden="true"><span>K</span></span>
-          <span>
-            <strong>KDC KRUPAO</strong>
-            <small>Digital Classroom</small>
+    <main className="bento-login-page">
+      <div className="bento-fixed-backdrop" aria-hidden="true">
+        <img
+          src="/assets/images/kdc-hero-background.png"
+          alt=""
+          className="bento-fixed-backdrop-img"
+        />
+        <div className="bento-fixed-backdrop-veil" />
+      </div>
+
+      <section className="bento-login-card" aria-labelledby="login-title">
+        <Link className="bento-brand" to="/" aria-label="กลับหน้าแรก KDC KRUPAO">
+          <span className="bento-brand-ring">
+            <img
+              src="/assets/images/logo-โรงเรียน.png"
+              alt="ตราโรงเรียนคิชฌกูฏวิทยา"
+              className="bento-brand-logo"
+            />
+          </span>
+          <span className="bento-brand-text">
+            <strong>
+              KDC <span className="brand-accent">KRUPAO</span>
+            </strong>
+            <small>คิชฌกูฏวิทยา • Digital Classroom</small>
           </span>
         </Link>
-        <div className="login-heading">
-          <p className="section-kicker">ยินดีต้อนรับ</p>
+
+        <div className="bento-login-heading">
           <h1 id="login-title">เข้าสู่ระบบ</h1>
-          <p>ระบบเข้าสู่ระบบอยู่ระหว่างการพัฒนา</p>
+          <p>เข้าสู่พื้นที่การเรียนรู้ KDC KRUPAO Digital Classroom</p>
         </div>
-        <form onSubmit={handleSubmit}>
+
+        <form className="bento-login-form" onSubmit={handleSubmit}>
           <label>
-            <span>อีเมลหรือชื่อผู้ใช้</span>
+            <span>อีเมลหรือรหัสนักเรียน</span>
             <input name="username" type="text" autoComplete="username" placeholder="กรอกอีเมลหรือชื่อผู้ใช้" />
           </label>
           <label>
             <span>รหัสผ่าน</span>
             <input name="password" type="password" autoComplete="current-password" placeholder="กรอกรหัสผ่าน" />
           </label>
-          <button type="submit">เข้าสู่ระบบ</button>
+          <button type="submit" className="bento-btn-purple login-submit-btn">
+            เข้าสู่ระบบนักเรียน ›
+          </button>
         </form>
-        {status && <p className="login-status" role="status">{status}</p>}
-        <Link className="back-home-link" to="/">กลับหน้าแรก</Link>
+
+        {status && (
+          <p className="bento-login-status" role="status">
+            {status}
+          </p>
+        )}
+
+        <div className="bento-login-divider">
+          <span>สำหรับครูผู้สอน</span>
+        </div>
+
+        <Link className="bento-teacher-portal-btn" to="/admin/login">
+          ✨ เข้าสู่ระบบครู (KDC Studio Editor)
+        </Link>
+
+        <Link className="bento-back-home-text" to="/">
+          ‹ กลับหน้าแรก
+        </Link>
       </section>
     </main>
   )

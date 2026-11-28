@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import PageHero from '../components/PageHero'
-import PageContainer from '../components/layout/PageContainer'
+import { Link, useSearchParams } from 'react-router-dom'
+import { SubpageHero } from '../components/bento/SubpageHero'
+import { classrooms } from '../data/classrooms'
 import { lessonLevels, lessons, lessonSubjects } from '../data/lessons'
 
 function LessonsPage() {
@@ -26,76 +26,95 @@ function LessonsPage() {
     })
   }, [level, query, subject])
 
+  const resolveClassroomLink = (subjectName: string) => {
+    const match = classrooms.find((c) => c.title === subjectName)
+    return match ? `/classrooms/${match.id}` : '/classrooms'
+  }
+
   return (
-    <>
-      <PageHero
-        title="บทเรียน"
-        description="ทบทวนเนื้อหาและเลือกบทเรียนตามรายวิชาหรือระดับชั้นที่ต้องการ"
+    <main className="sub-bento-page">
+      <SubpageHero
+        eyebrow="📚 คลังบทเรียนออนไลน์ • ภาษาไทย"
+        title="บทเรียน & กิจกรรม"
+        description="ทบทวนเนื้อหาหลักภาษา วรรณคดี การอ่าน และการเขียน เลือกเรียนตามรายวิชาหรือระดับชั้นที่ต้องการ"
+        bgImage="/assets/images/banner-classrooms.png"
+        stats={[
+          { value: lessons.length, label: 'บทเรียน' },
+          { value: lessonSubjects.length - 1, label: 'รายวิชา' },
+        ]}
       />
-      <main className="subpage-main">
-        <PageContainer>
-          <section className="content-section" aria-labelledby="lessons-title">
-            <div className="content-heading">
-              <div>
-                <p className="section-kicker">คลังบทเรียน</p>
-                <h2 id="lessons-title">เรียนรู้ทีละเรื่อง</h2>
-              </div>
-              <span className="result-count">{filteredLessons.length} บทเรียน</span>
-            </div>
 
-            <div className="filter-toolbar">
-              <label className="filter-search">
-                <span>ค้นหาบทเรียน</span>
-                <input
-                  type="search"
-                  placeholder="ค้นหาชื่อหรือเนื้อหาบทเรียน..."
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
-              <label htmlFor="lesson-subject">
-                <span>รายวิชา</span>
-                <select id="lesson-subject" value={subject} onChange={(event) => setSubject(event.target.value)}>
-                  {lessonSubjects.map((item) => <option key={item}>{item}</option>)}
-                </select>
-              </label>
-              <label htmlFor="lesson-level">
-                <span>ระดับชั้น</span>
-                <select id="lesson-level" value={level} onChange={(event) => setLevel(event.target.value)}>
-                  {lessonLevels.map((item) => <option key={item}>{item}</option>)}
-                </select>
-              </label>
-            </div>
+      <section className="bento-card sub-bento-toolbar" aria-label="ตัวกรองบทเรียน">
+        <div className="sub-search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input
+            type="search"
+            placeholder="ค้นหาชื่อหรือเนื้อหาบทเรียน..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
 
-            {filteredLessons.length > 0 ? (
-              <div className="resource-grid">
-                {filteredLessons.map((lesson) => (
-                  <article className={`resource-card ${lesson.accent}`} key={lesson.id}>
-                    <div className="resource-cover" aria-label="ตำแหน่งสำหรับภาพปกบทเรียน">
-                      <span>{lesson.symbol}</span>
-                    </div>
-                    <div className="resource-content">
-                      <div className="resource-tags">
-                        <span>{lesson.subject}</span>
-                        <span>{lesson.level.replace('มัธยมศึกษาปีที่ ', 'ม.')}</span>
-                      </div>
-                      <h3>{lesson.title}</h3>
-                      <p>{lesson.description}</p>
-                      <button type="button" disabled>กำลังจัดทำ</button>
-                    </div>
-                  </article>
-                ))}
+        <div className="sub-select-group">
+          <select
+            aria-label="รายวิชา"
+            value={subject}
+            onChange={(event) => setSubject(event.target.value)}
+          >
+            {lessonSubjects.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="ระดับชั้น"
+            value={level}
+            onChange={(event) => setLevel(event.target.value)}
+          >
+            {lessonLevels.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+          <span className="sub-count-badge">{filteredLessons.length} บทเรียน</span>
+        </div>
+      </section>
+
+      {filteredLessons.length > 0 ? (
+        <section className="sub-lessons-grid" aria-label="รายการบทเรียน">
+          {filteredLessons.map((lesson) => (
+            <article className={`bento-card sub-lesson-card accent-${lesson.accent}`} key={lesson.id}>
+              <div className="sub-lesson-head">
+                <span className="sub-lesson-symbol" aria-hidden="true">
+                  {lesson.symbol}
+                </span>
+                <div className="sub-lesson-tags">
+                  <span className="tag-primary">{lesson.subject}</span>
+                  <span className="tag-level">{lesson.level.replace('มัธยมศึกษาปีที่ ', 'ม.')}</span>
+                </div>
               </div>
-            ) : (
-              <div className="empty-state">
-                <strong>ไม่พบบทเรียนที่ค้นหา</strong>
-                <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองแล้วค้นหาอีกครั้ง</p>
+              <h3>{lesson.title}</h3>
+              <p>{lesson.description}</p>
+              <div className="sub-lesson-foot">
+                <Link to={resolveClassroomLink(lesson.subject)} className="sub-lesson-link">
+                  เปิดดูในห้องเรียน →
+                </Link>
               </div>
-            )}
-          </section>
-        </PageContainer>
-      </main>
-    </>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <div className="bento-card sub-empty-card">
+          <strong>ไม่พบบทเรียนที่ค้นหา</strong>
+          <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองรายวิชาแล้วค้นหาอีกครั้ง</p>
+        </div>
+      )}
+    </main>
   )
 }
 

@@ -2,6 +2,8 @@ import { FormEvent, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { navigationItems } from '../../data/navigation'
+import { subscribeToDynamicPages } from '../../services/pageService'
+import type { DynamicPageDocument } from '../../types/editor'
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -9,9 +11,17 @@ function SiteHeader() {
   const [scrollOffset, setScrollOffset] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [customPages, setCustomPages] = useState<DynamicPageDocument[]>([])
   const location = useLocation()
   const navigate = useNavigate()
   const { user } = useAuth()
+
+  useEffect(() => {
+    const unsubscribe = subscribeToDynamicPages((pages) => {
+      setCustomPages(pages.filter((p) => p.showInNav))
+    })
+    return () => unsubscribe()
+  }, [])
 
   useEffect(() => {
     setMenuOpen(false)
@@ -98,6 +108,15 @@ function SiteHeader() {
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
+            </NavLink>
+          ))}
+          {customPages.map((page) => (
+            <NavLink
+              key={page.id}
+              to={`/p/${page.slug}`}
+              onClick={() => setMenuOpen(false)}
+            >
+              {page.title}
             </NavLink>
           ))}
         </nav>

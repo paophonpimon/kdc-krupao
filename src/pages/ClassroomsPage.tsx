@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
-import ClassroomCard from '../components/ClassroomCard'
-import PageHero from '../components/PageHero'
-import PageContainer from '../components/layout/PageContainer'
+import { Link } from 'react-router-dom'
+import { SubpageHero } from '../components/bento/SubpageHero'
 import {
   classroomCategories,
   classroomLevels,
@@ -25,72 +24,101 @@ function ClassroomsPage() {
           .includes(normalizedQuery)
       const matchesLevel = level === 'ทั้งหมด' || classroom.level === level
       const matchesCategory = category === 'ทุกหมวดวิชา' || classroom.category === category
-
       return matchesQuery && matchesLevel && matchesCategory
     })
   }, [category, level, query])
 
+  const totalStudents = classrooms.reduce((sum, c) => sum + c.students, 0)
+
   return (
-    <>
-      <PageHero
-        title="ห้องเรียน"
-        description="เลือกห้องเรียน ค้นหารายวิชา และเข้าถึงบทเรียนของแต่ละระดับชั้นได้จากที่นี่"
+    <main className="sub-bento-page">
+      <SubpageHero
+        eyebrow="🏫 โรงเรียนคิชฌกูฏวิทยา • ห้องเรียนออนไลน์"
+        title="ห้องเรียนทั้งหมด"
+        description="เลือกรายวิชาและห้องเรียนของคุณ เพื่อเข้าสู่หน่วยการเรียนรู้ ใบความรู้ ใบงาน และแบบทดสอบ"
+        bgImage="/assets/images/banner-classrooms.png"
+        stats={[
+          { value: classrooms.length, label: 'ห้องเรียน' },
+          { value: totalStudents, label: 'ผู้เรียนรวม' },
+        ]}
       />
-      <main className="subpage-main">
-        <PageContainer>
-          <section className="content-section" aria-labelledby="classrooms-page-title">
-            <div className="content-heading">
-              <div>
-                <p className="section-kicker">ห้องเรียนทั้งหมด</p>
-                <h2 id="classrooms-page-title">เรียนรู้ในห้องของคุณ</h2>
-              </div>
-              <span className="result-count">{filteredClassrooms.length} ห้องเรียน</span>
-            </div>
 
-            <div className="filter-toolbar">
-              <label className="filter-search">
-                <span>ค้นหาห้องเรียน</span>
-                <input
-                  type="search"
-                  placeholder="ค้นหาชื่อวิชา รหัสวิชา หรือห้อง..."
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              </label>
-              <label htmlFor="classroom-level">
-                <span>ระดับชั้น</span>
-                <select id="classroom-level" value={level} onChange={(event) => setLevel(event.target.value)}>
-                  {classroomLevels.map((item) => (
-                    <option key={item} value={item}>{item}</option>
-                  ))}
-                </select>
-              </label>
-              <label htmlFor="classroom-category">
-                <span>หมวดวิชา</span>
-                <select id="classroom-category" value={category} onChange={(event) => setCategory(event.target.value)}>
-                  {classroomCategories.map((item) => (
-                    <option key={item} value={item}>{item}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
+      <section className="bento-card sub-bento-toolbar" aria-label="ตัวกรองห้องเรียน">
+        <div className="sub-search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input
+            type="search"
+            placeholder="ค้นหาชื่อวิชา รหัสวิชา หรือห้องเรียน..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
 
-            {filteredClassrooms.length > 0 ? (
-              <div className="classroom-grid all-classrooms-grid">
-                {filteredClassrooms.map((classroom) => (
-                  <ClassroomCard classroom={classroom} key={classroom.id} />
-                ))}
+        <div className="sub-select-group">
+          <select
+            aria-label="ระดับชั้น"
+            value={level}
+            onChange={(event) => setLevel(event.target.value)}
+          >
+            {classroomLevels.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="หมวดวิชา"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            {classroomCategories.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+          <span className="sub-count-badge">{filteredClassrooms.length} ห้องเรียน</span>
+        </div>
+      </section>
+
+      {filteredClassrooms.length > 0 ? (
+        <section className="sub-classrooms-grid" aria-label="รายการห้องเรียน">
+          {filteredClassrooms.map((classroom) => (
+            <Link
+              key={classroom.id}
+              to={`/classrooms/${classroom.id}`}
+              className={`bento-card bento-course-card ${classroom.accent}`}
+            >
+              <div className="bento-course-top">
+                <span className="bento-course-badge" aria-hidden="true">
+                  {classroom.symbol}
+                </span>
+                <div className="bento-course-info">
+                  <span className="course-cat-mini">{classroom.category}</span>
+                  <h3>{classroom.title}</h3>
+                  <p>
+                    {classroom.code} • {classroom.room}
+                  </p>
+                </div>
               </div>
-            ) : (
-              <div className="empty-state">
-                <strong>ไม่พบห้องเรียนที่ค้นหา</strong>
-                <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองแล้วค้นหาอีกครั้ง</p>
+              <p className="course-desc-clamp">{classroom.description}</p>
+              <div className="bento-course-foot">
+                <span>ผู้เรียน {classroom.students} คน</span>
+                <strong>เข้าห้องเรียน ›</strong>
               </div>
-            )}
-          </section>
-        </PageContainer>
-      </main>
-    </>
+            </Link>
+          ))}
+        </section>
+      ) : (
+        <div className="bento-card sub-empty-card">
+          <strong>ไม่พบห้องเรียนที่ค้นหา</strong>
+          <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองระดับชั้นแล้วลองใหม่อีกครั้ง</p>
+        </div>
+      )}
+    </main>
   )
 }
 

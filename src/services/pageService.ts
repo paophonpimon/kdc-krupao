@@ -1,12 +1,15 @@
 import {
+  collection,
+  deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'
-import type { EditorBlock } from '../types/editor'
+import type { DynamicPageDocument, EditorBlock } from '../types/editor'
 
 export interface HomeLayoutDocument {
   blocks: EditorBlock[]
@@ -14,6 +17,7 @@ export interface HomeLayoutDocument {
   publishedBy: string
 }
 
+const PAGES_COLLECTION = collection(db, 'pages')
 const HOME_PAGE_DOC_REF = doc(db, 'pages', 'home_layout')
 
 /**
@@ -21,13 +25,25 @@ const HOME_PAGE_DOC_REF = doc(db, 'pages', 'home_layout')
  */
 export async function publishHomeLayout(
   blocks: EditorBlock[],
-  publishedBy: string = 'teacher',
+  publishedBy: string = 'paopornpimon@gmail.com',
 ): Promise<void> {
   await setDoc(HOME_PAGE_DOC_REF, {
+    id: 'home_layout',
+    slug: 'home',
+    title: 'หน้าแรก',
+    showInNav: false,
+    order: 0,
     blocks,
     updatedAt: serverTimestamp(),
     publishedBy,
   })
+}
+
+/**
+ * Clear published home_layout so the built-in Bento Studio homepage renders
+ */
+export async function resetHomeLayoutToDefault(): Promise<void> {
+  await deleteDoc(HOME_PAGE_DOC_REF)
 }
 
 /**
@@ -43,7 +59,7 @@ export async function fetchHomeLayout(): Promise<EditorBlock[] | null> {
       }
     }
   } catch (error) {
-    console.warn('[KDC Firebase] Could not fetch home_layout from Firestore, falling back to local defaults:', error)
+    console.warn('[KDC Firebase] Could not fetch home_layout from Firestore:', error)
   }
   return null
 }
@@ -75,6 +91,105 @@ export function subscribeToHomeLayout(
   } catch (error) {
     console.warn('[KDC Firebase] Failed to subscribe to Firestore:', error)
     onUpdate(null)
+    return () => {}
+  }
+}
+
+/**
+ * Save / Publish a custom multi-page document to Firestore pages/{pageId}
+ */
+export async function publishDynamicPage(
+  page: Omit<DynamicPageDocument, 'updatedAt'>,
+  publishedBy: string = 'paopornpimon@gmail.com',
+): Promise<void> {
+  const safeId = page.id.replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase()
+  const ref = doc(db, 'pages', safeId)
+  await setDoc(ref, {
+    ...page,
+    id: safeId,
+    slug: page.slug.replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase(),
+    updatedAt: serverTimestamp(),
+    publishedBy,
+  })
+}
+
+/**
+ * Delete a custom dynamic page from Firestore
+ */
+export async function deleteDynamicPage(pageId: string): Promise<void> {
+  if (!pageId || pageId === 'home_layout') return
+  await deleteDoc(doc(db, 'pages', pageId))
+}
+
+/**
+ * Fetch all custom pages (excluding home_layout)
+ */
+export async function fetchAllDynamicPages(): Promise<DynamicPageDocument[]> {
+  try {
+    const snap = await getDocs(PAGES_COLLECTION)
+    const result: DynamicPageDocument[] = []
+    snap.forEach((docSnap) => {
+      if (docSnap.id === 'home_layout') return
+      const data = docSnap.data() as Partial<DynamicPageDocument>
+      if (data.slug && data.title && Array.isArray(data.blocks)) {
+        result.push({
+          id: docSnap.id,
+          slug: data.slug,
+          title: data.title,
+          description: data.description || '',
+          showInNav: Boolean(data.showInNav),
+          order: typeof data.order === 'number' ? data.order : 99,
+          blocks: data.blocks,
+          updatedAt: data.updatedAt,
+          publishedBy: data.publishedBy,
+        })
+      }
+    })
+    return result.sort((a, b) => a.order - b.order)
+  } catch (error) {
+    console.warn('[KDC Firebase] Could not fetch dynamic pages:', error)
+    return []
+  }
+}
+
+/**
+ * Subscribe to all custom pages for live navigation & dynamic routing
+ */
+export function subscribeToDynamicPages(
+  onUpdate: (pages: DynamicPageDocument[]) => void,
+): () => void {
+  try {
+    return onSnapshot(
+      PAGES_COLLECTION,
+      (snap) => {
+        const result: DynamicPageDocument[] = []
+        snap.forEach((docSnap) => {
+          if (docSnap.id === 'home_layout') return
+          const data = docSnap.data() as Partial<DynamicPageDocument>
+          if (data.slug && data.title && Array.isArray(data.blocks)) {
+            result.push({
+              id: docSnap.id,
+              slug: data.slug,
+              title: data.title,
+              description: data.description || '',
+              showInNav: Boolean(data.showInNav),
+              order: typeof data.order === 'number' ? data.order : 99,
+              blocks: data.blocks,
+              updatedAt: data.updatedAt,
+              publishedBy: data.publishedBy,
+            })
+          }
+        })
+        onUpdate(result.sort((a, b) => a.order - b.order))
+      },
+      (error) => {
+        console.warn('[KDC Firebase] Dynamic pages subscription error:', error)
+        onUpdate([])
+      },
+    )
+  } catch (error) {
+    console.warn('[KDC Firebase] Failed to subscribe to dynamic pages:', error)
+    onUpdate([])
     return () => {}
   }
 }
