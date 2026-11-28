@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import './styles/bento.css'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import SiteFooter from './components/layout/SiteFooter'
 import SiteHeader from './components/layout/SiteHeader'

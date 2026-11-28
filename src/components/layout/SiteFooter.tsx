@@ -3,29 +3,43 @@ import { navigationItems } from '../../data/navigation'
 
 function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="footer-inner">
-        <div className="footer-brand">
-          <strong>KDC KRUPAO</strong>
-          <span>Digital Classroom</span>
-          <p>พื้นที่เรียนรู้ที่รวบรวมบทเรียน สื่อ และกิจกรรมไว้ให้เข้าถึงได้ง่ายทุกที่ทุกเวลา</p>
-        </div>
-        <nav className="footer-links" aria-label="เมนูลัดส่วนท้าย">
-          <strong>เมนูลัด</strong>
-          <div>
+    <div className="bento-footer-wrap">
+      <footer className="bento-footer">
+        <div className="bento-footer-top">
+          <div className="bento-footer-brand">
+            <div className="bento-footer-brand-row">
+              <img
+                src="/assets/images/logo-โรงเรียน.png"
+                alt="ตราโรงเรียนคิชฌกูฏวิทยา"
+              />
+              <div>
+                <strong>KDC KRUPAO</strong>
+                <span>โรงเรียนคิชฌกูฏวิทยา • Digital Classroom</span>
+              </div>
+            </div>
+            <p>
+              พื้นที่รวบรวมผลงานการสอน บทเรียน สื่อวิดีโอ ภาพกิจกรรม และคลังเอกสาร PDF
+              ให้เข้าถึงได้ง่ายทุกที่ทุกเวลา
+            </p>
+          </div>
+
+          <nav className="bento-footer-links" aria-label="เมนูลัดส่วนท้าย">
             {navigationItems.map((item) => (
               <Link key={item.to} to={item.to}>
                 {item.label}
               </Link>
             ))}
-          </div>
-        </nav>
-      </div>
-      <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} KDC KRUPAO</span>
-        <span>Digital Classroom</span>
-      </div>
-    </footer>
+          </nav>
+        </div>
+
+        <div className="bento-footer-bottom">
+          <span>© {new Date().getFullYear()} KDC KRUPAO • โรงเรียนคิชฌกูฏวิทยา</span>
+          <Link className="bento-footer-studio-link" to="/admin/editor">
+            Teacher Studio ✏️
+          </Link>
+        </div>
+      </footer>
+    </div>
   )
 }
 

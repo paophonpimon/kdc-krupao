@@ -1,25 +1,50 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import { navigationItems } from '../../data/navigation'
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrollOpacity, setScrollOpacity] = useState(1)
+  const [scrollOffset, setScrollOffset] = useState(0)
+  const [isHovered, setIsHovered] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const location = useLocation()
   const navigate = useNavigate()
-  const isHome = location.pathname === '/'
+  const { user } = useAuth()
 
   useEffect(() => {
     setMenuOpen(false)
   }, [location.pathname, location.search, location.hash])
 
   useEffect(() => {
-    if (!menuOpen) return
+    let lastY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      const scrollingUp = y < lastY - 4
+      lastY = y
 
+      if (y <= 20 || scrollingUp) {
+        setScrollOpacity(1)
+        setScrollOffset(0)
+        return
+      }
+
+      // Gradually fade from scrollY 20px -> 260px when scrolling down
+      const progress = Math.min(Math.max((y - 20) / 240, 0), 1)
+      setScrollOpacity(Number((1 - progress).toFixed(3)))
+      setScrollOffset(Math.round(-progress * 18))
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
-
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [menuOpen])
@@ -30,34 +55,38 @@ function SiteHeader() {
     navigate(value ? `/lessons?q=${encodeURIComponent(value)}` : '/lessons')
   }
 
+  const effectiveOpacity = menuOpen || isHovered ? 1 : scrollOpacity
+  const effectiveOffset = menuOpen || isHovered ? 0 : scrollOffset
+
   return (
-    <header className={`site-header${isHome ? ' home-header' : ' inner-header'}`}>
-      <div className="header-inner">
-        <Link className="brand" to="/" aria-label="KDC KRUPAO หน้าแรก">
-          <span className="brand-mark" aria-hidden="true">
-            <span>K</span>
+    <div
+      className="bento-header-wrap"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        opacity: effectiveOpacity,
+        transform: `translateY(${effectiveOffset}px)`,
+      }}
+    >
+      <header className="bento-header" style={{ pointerEvents: effectiveOpacity < 0.08 ? 'none' : 'auto' }}>
+        <Link className="bento-brand" to="/" aria-label="KDC KRUPAO หน้าแรก">
+          <span className="bento-brand-ring">
+            <img
+              src="/assets/images/logo-โรงเรียน.png"
+              alt="ตราโรงเรียนคิชฌกูฏวิทยา"
+              className="bento-brand-logo"
+            />
           </span>
-          <span className="brand-copy">
-            <strong>KDC KRUPAO</strong>
-            <small>Digital Classroom</small>
+          <span className="bento-brand-text">
+            <strong>
+              KDC <span className="brand-accent">KRUPAO</span>
+            </strong>
+            <small>คิชฌกูฏวิทยา • Digital Classroom</small>
           </span>
         </Link>
 
-        <button
-          className={`menu-toggle${menuOpen ? ' is-open' : ''}`}
-          type="button"
-          aria-label={menuOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
-          aria-expanded={menuOpen}
-          aria-controls="main-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-
         <nav
-          className={`main-nav${menuOpen ? ' is-open' : ''}`}
+          className={`bento-nav${menuOpen ? ' is-open' : ''}`}
           id="main-navigation"
           aria-label="เมนูหลัก"
         >
@@ -73,29 +102,57 @@ function SiteHeader() {
           ))}
         </nav>
 
-        <div className="header-actions">
-          <form className="search-box" role="search" onSubmit={handleSearch}>
+        <div className="bento-header-actions">
+          <form className="bento-search" role="search" onSubmit={handleSearch}>
             <label className="sr-only" htmlFor="site-search">
               ค้นหาบทเรียน
             </label>
             <input
               id="site-search"
               type="search"
-              placeholder="ค้นหา..."
+              placeholder="ค้นหาบทเรียน..."
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
             <button type="submit" aria-label="ค้นหาบทเรียน">
-              <span className="search-symbol" aria-hidden="true" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
             </button>
           </form>
-          <Link className="login-button" to="/login">
-            <span className="user-symbol" aria-hidden="true" />
-            <span>เข้าสู่ระบบ</span>
-          </Link>
+
+          {user ? (
+            <Link className="bento-studio-btn" to="/admin/editor" title="เปิด Studio แก้ไขหน้าเว็บ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <span>Studio</span>
+            </Link>
+          ) : (
+            <Link className="bento-login-btn" to="/login">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 20a7 7 0 0 1 14 0" />
+              </svg>
+              <span>เข้าสู่ระบบ</span>
+            </Link>
+          )}
+
+          <button
+            className="bento-menu-toggle"
+            type="button"
+            aria-label={menuOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
         </div>
-      </div>
-    </header>
+      </header>
+    </div>
   )
 }
 
