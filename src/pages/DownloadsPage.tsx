@@ -3,7 +3,7 @@ import { SubpageHero } from '../components/bento/SubpageHero'
 import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 import { downloads, downloadTypes } from '../data/downloads'
 
-function DownloadsPage() {
+function DownloadsPage({ hideExtraBlocks = false }: { hideExtraBlocks?: boolean }) {
   const [query, setQuery] = useState('')
   const [fileType, setFileType] = useState('ทุกประเภท')
   const [notice, setNotice] = useState<string | null>(null)
@@ -120,7 +120,7 @@ function DownloadsPage() {
           <p>ลองเลือกประเภทไฟล์อื่นหรือเปลี่ยนคำค้นหา</p>
         </div>
       )}
-      <PageExtraBlocks pageId="builtin_downloads" />
+      {!hideExtraBlocks && <PageExtraBlocks pageId="builtin_downloads" />}
     </main>
   )
 }

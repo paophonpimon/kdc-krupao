@@ -1,22 +1,34 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import './styles/bento.css'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import SiteFooter from './components/layout/SiteFooter'
 import SiteHeader from './components/layout/SiteHeader'
 import { AuthProvider } from './context/AuthContext'
-import AboutPage from './pages/AboutPage'
-import ClassroomDetailPage from './pages/ClassroomDetailPage'
-import ClassroomsPage from './pages/ClassroomsPage'
-import DownloadsPage from './pages/DownloadsPage'
-import DynamicPageView from './pages/DynamicPageView'
 import HomePage from './pages/HomePage'
-import LessonsPage from './pages/LessonsPage'
-import LoginPage from './pages/LoginPage'
-import MediaPage from './pages/MediaPage'
-import NotFoundPage from './pages/NotFoundPage'
-import AdminLoginPage from './pages/admin/AdminLoginPage'
-import VisualEditorPage from './pages/admin/VisualEditorPage'
+
+// Code-split secondary & admin routes for fast initial student page loads
+const ClassroomsPage = lazy(() => import('./pages/ClassroomsPage'))
+const ClassroomDetailPage = lazy(() => import('./pages/ClassroomDetailPage'))
+const LessonsPage = lazy(() => import('./pages/LessonsPage'))
+const MediaPage = lazy(() => import('./pages/MediaPage'))
+const DownloadsPage = lazy(() => import('./pages/DownloadsPage'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+const DynamicPageView = lazy(() => import('./pages/DynamicPageView'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'))
+const VisualEditorPage = lazy(() => import('./pages/admin/VisualEditorPage'))
+
+function PageFallback() {
+  return (
+    <div className="sub-bento-page" aria-busy="true">
+      <div className="bento-card sub-empty-card">
+        <strong>กำลังโหลดหน้าเว็บ...</strong>
+      </div>
+    </div>
+  )
+}
 
 function ScrollToTop() {
   const location = useLocation()
@@ -43,7 +55,9 @@ function SiteLayout() {
       <ScrollToTop />
       <SiteHeader />
       <div key={location.pathname} className="page-transition-stage">
-        <Outlet />
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
       </div>
       <SiteFooter />
     </div>
@@ -53,29 +67,31 @@ function SiteLayout() {
 function App() {
   return (
     <AuthProvider>
-      <Routes>
-        <Route element={<SiteLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="classrooms" element={<ClassroomsPage />} />
-          <Route path="classrooms/:id" element={<ClassroomDetailPage />} />
-          <Route path="lessons" element={<LessonsPage />} />
-          <Route path="media" element={<MediaPage />} />
-          <Route path="downloads" element={<DownloadsPage />} />
-          <Route path="about" element={<AboutPage />} />
-          <Route path="p/:slug" element={<DynamicPageView />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route
-          path="/admin/editor"
-          element={
-            <ProtectedRoute>
-              <VisualEditorPage />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route element={<SiteLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="classrooms" element={<ClassroomsPage />} />
+            <Route path="classrooms/:id" element={<ClassroomDetailPage />} />
+            <Route path="lessons" element={<LessonsPage />} />
+            <Route path="media" element={<MediaPage />} />
+            <Route path="downloads" element={<DownloadsPage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="p/:slug" element={<DynamicPageView />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route
+            path="/admin/editor"
+            element={
+              <ProtectedRoute>
+                <VisualEditorPage />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Suspense>
     </AuthProvider>
   )
 }

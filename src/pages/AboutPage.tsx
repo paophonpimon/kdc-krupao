@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { SubpageHero } from '../components/bento/SubpageHero'
 import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 
-function AboutPage() {
+function AboutPage({ hideExtraBlocks = false }: { hideExtraBlocks?: boolean }) {
   return (
     <main className="sub-bento-page">
       <SubpageHero
@@ -82,7 +82,7 @@ function AboutPage() {
           </dl>
         </article>
       </section>
-      <PageExtraBlocks pageId="builtin_about" />
+      {!hideExtraBlocks && <PageExtraBlocks pageId="builtin_about" />}
     </main>
   )
 }

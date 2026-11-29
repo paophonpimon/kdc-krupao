@@ -693,11 +693,11 @@ export default function VisualEditorPage() {
             ) : activeBuiltinPage ? (
               <div className="studio-builtin-preview-wrap">
                 <div className="studio-builtin-live-preview" aria-label={`ตัวอย่างหน้า ${activeBuiltinPage.title}`}>
-                  {activePageId === 'builtin_classrooms' && <ClassroomsPage />}
-                  {activePageId === 'builtin_lessons' && <LessonsPage />}
-                  {activePageId === 'builtin_media' && <MediaPage />}
-                  {activePageId === 'builtin_downloads' && <DownloadsPage />}
-                  {activePageId === 'builtin_about' && <AboutPage />}
+                  {activePageId === 'builtin_classrooms' && <ClassroomsPage hideExtraBlocks />}
+                  {activePageId === 'builtin_lessons' && <LessonsPage hideExtraBlocks />}
+                  {activePageId === 'builtin_media' && <MediaPage hideExtraBlocks />}
+                  {activePageId === 'builtin_downloads' && <DownloadsPage hideExtraBlocks />}
+                  {activePageId === 'builtin_about' && <AboutPage hideExtraBlocks />}
                 </div>
                 <div className="studio-builtin-extra-zone">
                   <div className="studio-builtin-zone-label">

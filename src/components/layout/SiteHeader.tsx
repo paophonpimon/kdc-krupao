@@ -21,7 +21,7 @@ function SiteHeader() {
   const navRef = useRef<HTMLElement | null>(null)
   const location = useLocation()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { isAdmin } = useAuth()
 
   useEffect(() => {
     const unsubscribe = subscribeToDynamicPages((pages) => {
@@ -224,7 +224,7 @@ function SiteHeader() {
             </button>
           </form>
 
-          {user ? (
+          {isAdmin ? (
             <Link className="bento-studio-btn" to="/admin/editor" title="เปิด Studio แก้ไขหน้าเว็บ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 20h9" />

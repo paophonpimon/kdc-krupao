@@ -5,7 +5,7 @@ import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 import { classrooms } from '../data/classrooms'
 import { lessonLevels, lessons, lessonSubjects } from '../data/lessons'
 
-function LessonsPage() {
+function LessonsPage({ hideExtraBlocks = false }: { hideExtraBlocks?: boolean }) {
   const [searchParams] = useSearchParams()
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
   const [subject, setSubject] = useState('ทุกรายวิชา')
@@ -123,7 +123,7 @@ function LessonsPage() {
           <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองรายวิชาแล้วค้นหาอีกครั้ง</p>
         </div>
       )}
-      <PageExtraBlocks pageId="builtin_lessons" />
+      {!hideExtraBlocks && <PageExtraBlocks pageId="builtin_lessons" />}
     </main>
   )
 }

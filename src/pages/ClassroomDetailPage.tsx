@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { TypewriterText } from '../components/bento/TypewriterText'
 import { classrooms } from '../data/classrooms'
@@ -18,10 +18,18 @@ function ClassroomDetailPage() {
   const { id } = useParams()
   const classroom = classrooms.find((item) => item.id === id)
   const content = classroom ? getCoursePageContent(classroom) : null
+  const firstUnitId = content?.units[0]?.id || 'plans'
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() => content?.units[0]?.id || 'plans')
+  const [activeTab, setActiveTab] = useState<ActiveTab>(firstUnitId)
   const [resourceFilter, setResourceFilter] = useState<ResourceFilter>('all')
   const [previewNotice, setPreviewNotice] = useState<{ title: string; detail: string } | null>(null)
+
+  // Reset active unit tab & filters cleanly whenever route :id changes
+  useEffect(() => {
+    setActiveTab(firstUnitId)
+    setResourceFilter('all')
+    setPreviewNotice(null)
+  }, [id, firstUnitId])
 
   if (!classroom || !content) {
     return (

@@ -23,22 +23,36 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-card" aria-labelledby="admin-login-title">
-        <Link className="login-brand" to="/" aria-label="กลับหน้าแรก KDC KRUPAO">
-          <span className="brand-mark" aria-hidden="true">
-            <span>K</span>
+    <main className="bento-login-page">
+      <div className="bento-fixed-backdrop" aria-hidden="true">
+        <img
+          src="/assets/images/kdc-hero-background.png"
+          alt=""
+          className="bento-fixed-backdrop-img"
+        />
+        <div className="bento-fixed-backdrop-veil" />
+      </div>
+
+      <section className="bento-login-card" aria-labelledby="admin-login-title">
+        <Link className="bento-brand" to="/" aria-label="กลับหน้าแรก KDC KRUPAO">
+          <span className="bento-brand-ring">
+            <img
+              src="/assets/images/logo-โรงเรียน.png"
+              alt="ตราโรงเรียนคิชฌกูฏวิทยา"
+              className="bento-brand-logo"
+            />
           </span>
-          <span>
-            <strong>KDC KRUPAO</strong>
-            <small>Digital Classroom</small>
+          <span className="bento-brand-text">
+            <strong>
+              KDC <span className="brand-accent">KRUPAO</span>
+            </strong>
+            <small>คิชฌกูฏวิทยา • Teacher Studio</small>
           </span>
         </Link>
 
-        <div className="login-heading">
-          <p className="section-kicker">Teacher Studio</p>
-          <h1 id="admin-login-title">เข้าสู่ระบบจัดการ</h1>
-          <p>เข้าใช้งานระบบ Visual Block Editor และจัดการเนื้อหาเว็บไซต์</p>
+        <div className="bento-login-heading">
+          <h1 id="admin-login-title">เข้าสู่ระบบครูผู้สอน</h1>
+          <p>เข้าใช้งาน KDC Studio เพื่อแก้ไขเนื้อหาและจัดการหน้าเว็บ</p>
         </div>
 
         {user ? (
@@ -59,13 +73,13 @@ export default function AdminLoginPage() {
 
             {isAdmin ? (
               <div className="admin-verified-badge">
-                <span>✓ บัญชีนี้ได้รับสิทธิ์เข้าใช้งานระบบผู้ดูแล</span>
+                <span>✓ บัญชีนี้ได้รับสิทธิ์เข้าใช้งาน KDC Studio</span>
                 <button
                   type="button"
-                  className="btn-enter-editor"
+                  className="bento-btn-purple login-submit-btn"
                   onClick={() => navigate(from, { replace: true })}
                 >
-                  เข้าสู่ Visual Block Editor ➔
+                  เปิด KDC Studio Editor ›
                 </button>
               </div>
             ) : (
@@ -108,19 +122,19 @@ export default function AdminLoginPage() {
             </button>
 
             {authError && (
-              <p className="login-status error" role="alert">
+              <p className="bento-login-status" role="alert">
                 {authError}
               </p>
             )}
 
             <div className="admin-login-hint">
-              <span>🔒 เฉพาะคุณครูผู้ดูแลระบบที่ได้รับอนุญาต ({ADMIN_EMAILS[0]})</span>
+              <span>🔒 จำกัดสิทธิ์เฉพาะคุณครูผู้ดูแล ({ADMIN_EMAILS[0]})</span>
             </div>
           </div>
         )}
 
-        <Link className="back-home-link" to="/">
-          กลับสู่หน้าหลัก
+        <Link className="bento-back-home-text" to="/">
+          ‹ กลับสู่หน้าหลัก
         </Link>
       </section>
     </main>

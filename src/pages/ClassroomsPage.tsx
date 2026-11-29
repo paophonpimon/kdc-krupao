@@ -8,7 +8,7 @@ import {
   classrooms,
 } from '../data/classrooms'
 
-function ClassroomsPage() {
+function ClassroomsPage({ hideExtraBlocks = false }: { hideExtraBlocks?: boolean }) {
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState('ทั้งหมด')
   const [category, setCategory] = useState('ทุกหมวดวิชา')
@@ -124,7 +124,7 @@ function ClassroomsPage() {
           <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองระดับชั้นแล้วลองใหม่อีกครั้ง</p>
         </div>
       )}
-      <PageExtraBlocks pageId="builtin_classrooms" />
+      {!hideExtraBlocks && <PageExtraBlocks pageId="builtin_classrooms" />}
     </main>
   )
 }

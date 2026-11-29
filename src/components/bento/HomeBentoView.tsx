@@ -32,7 +32,13 @@ export function HomeBentoView({
     <div className={`bento-home-wrapper${isEditMode ? ' is-studio-preview' : ''}`}>
       {/* Scenic Background (viewport-fixed on live site, scoped inside frame in Studio) */}
       <div className="bento-fixed-backdrop" aria-hidden="true">
-        <img src={heroBg} alt="" className="bento-fixed-backdrop-img" />
+        <img
+          src={heroBg}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="bento-fixed-backdrop-img"
+        />
         <div className="bento-fixed-backdrop-veil" />
       </div>
 

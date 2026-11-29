@@ -27,7 +27,8 @@ export function PhotoSliderCard({
   }, [isPaused, slides.length])
 
   if (slides.length === 0) return null
-  const current = slides[activeIndex] || slides[0]
+  const safeIndex = ((activeIndex % slides.length) + slides.length) % slides.length
+  const current = slides[safeIndex]
 
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length)
@@ -53,6 +54,8 @@ export function PhotoSliderCard({
         <img
           src={current.imageUrl}
           alt={current.title}
+          loading="lazy"
+          decoding="async"
           className="bento-slider-img"
         />
         <div className="bento-slider-caption">

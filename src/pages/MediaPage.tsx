@@ -11,7 +11,7 @@ const MEDIA_TONES: Record<MediaCategory, { label: string; colorClass: string }> 
   game: { label: 'เกมและกิจกรรม', colorClass: 'green' },
 }
 
-function MediaPage() {
+function MediaPage({ hideExtraBlocks = false }: { hideExtraBlocks?: boolean }) {
   const [searchParams] = useSearchParams()
   const initialCategory = searchParams.get('category') ?? 'all'
   const [category, setCategory] = useState(initialCategory)
@@ -156,7 +156,7 @@ function MediaPage() {
           <p>ลองเลือกหมวดหมู่อื่นหรือเปลี่ยนคำค้นหา</p>
         </div>
       )}
-      <PageExtraBlocks pageId="builtin_media" />
+      {!hideExtraBlocks && <PageExtraBlocks pageId="builtin_media" />}
     </main>
   )
 }
