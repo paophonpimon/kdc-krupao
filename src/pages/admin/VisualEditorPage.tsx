@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { HomeBentoView, type EditableHomeSection } from '../../components/bento/HomeBentoView'
 import { BlockRenderer } from '../../components/editor/BlockRenderer'
 import { BlockSettingsModal } from '../../components/editor/BlockSettingsModal'
 import { BlockWrapper } from '../../components/editor/BlockWrapper'
+import { HomeSectionModal } from '../../components/editor/HomeSectionModal'
 import { StudioSidebar } from '../../components/editor/StudioSidebar'
 import '../../components/editor/editor.css'
 import { useAuth } from '../../context/AuthContext'
-import { defaultBlocks } from '../../data/defaultBlocks'
 import {
   deleteDynamicPage,
   fetchAllDynamicPages,
@@ -15,6 +16,12 @@ import {
   publishHomeLayout,
   resetHomeLayoutToDefault,
 } from '../../services/pageService'
+import {
+  fetchHomeBentoConfig,
+  getDefaultHomeBentoConfig,
+  publishHomeBentoConfig,
+  type HomeBentoConfig,
+} from '../../services/siteConfigService'
 import type {
   BlockDataMap,
   BlockType,
@@ -23,7 +30,8 @@ import type {
   EditorViewMode,
 } from '../../types/editor'
 
-const LOCAL_STORAGE_KEY = 'kdc_editor_blocks'
+const LOCAL_STORAGE_KEY = 'kdc_editor_extra_blocks_v2'
+const LOCAL_HOME_CONFIG_KEY = 'kdc_editor_home_bento_v2'
 
 function createDefaultBlock(type: BlockType, order: number): EditorBlock {
   const newId = `block-${type}-${Date.now()}`
@@ -202,17 +210,27 @@ export default function VisualEditorPage() {
   const { user, logout } = useAuth()
   const [activePageId, setActivePageId] = useState<string>('home_layout')
   const [pages, setPages] = useState<DynamicPageDocument[]>([])
+  const [homeConfig, setHomeConfig] = useState<HomeBentoConfig>(() => {
+    try {
+      const saved = localStorage.getItem(LOCAL_HOME_CONFIG_KEY)
+      if (saved) return JSON.parse(saved) as HomeBentoConfig
+    } catch {
+      // ignore
+    }
+    return getDefaultHomeBentoConfig()
+  })
+  const [editingHomeSection, setEditingHomeSection] = useState<EditableHomeSection | null>(null)
   const [blocks, setBlocks] = useState<EditorBlock[]>(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY)
       if (saved) {
         const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed)) return parsed
       }
     } catch {
       // ignore
     }
-    return defaultBlocks
+    return []
   })
 
   const [historyPast, setHistoryPast] = useState<EditorBlock[][]>([])
@@ -225,22 +243,34 @@ export default function VisualEditorPage() {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
 
-  // Initial load of pages + remote home_layout
+  // Initial load of pages + remote home_bento config + extra home blocks
   useEffect(() => {
     async function loadStudioData() {
-      const [remotePages, remoteHome] = await Promise.all([
+      const [remotePages, remoteHomeBlocks, remoteHomeConfig] = await Promise.all([
         fetchAllDynamicPages(),
         fetchHomeLayout(),
+        fetchHomeBentoConfig(),
       ])
       setPages(remotePages)
-      if (!localStorage.getItem(LOCAL_STORAGE_KEY) && remoteHome && remoteHome.length > 0) {
-        setBlocks(remoteHome)
+      if (!localStorage.getItem(LOCAL_HOME_CONFIG_KEY)) {
+        setHomeConfig(remoteHomeConfig)
+      }
+      if (!localStorage.getItem(LOCAL_STORAGE_KEY) && remoteHomeBlocks) {
+        setBlocks(remoteHomeBlocks)
       }
     }
     loadStudioData()
   }, [])
 
-  // Auto-save active home blocks to localStorage
+  // Auto-save active home config & extra blocks to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_HOME_CONFIG_KEY, JSON.stringify(homeConfig))
+    } catch {
+      // ignore
+    }
+  }, [homeConfig])
+
   useEffect(() => {
     if (activePageId !== 'home_layout') return
     try {
@@ -305,7 +335,7 @@ export default function VisualEditorPage() {
       } catch {
         // ignore
       }
-      setBlocks(defaultBlocks)
+      setBlocks([])
     } else {
       const target = pages.find((p) => p.id === pageId)
       setBlocks(target?.blocks || [])
@@ -410,10 +440,15 @@ export default function VisualEditorPage() {
       setIsPublishing(true)
       const publisher = user?.displayName || 'ครูเภา'
       if (activePageId === 'home_layout') {
-        await publishHomeLayout(blocks, publisher)
+        await publishHomeBentoConfig(homeConfig, publisher)
+        if (blocks.length > 0) {
+          await publishHomeLayout(blocks, publisher)
+        } else {
+          await resetHomeLayoutToDefault().catch(() => {})
+        }
         setNotification({
           type: 'success',
-          message: '🚀 เผยแพร่หน้าแรก (/) ขึ้น Cloud Firestore สำเร็จแล้ว!',
+          message: '🚀 เผยแพร่หน้าแรก (/) ขึ้น Cloud Firestore สำเร็จแล้ว! หน้าจริงอัปเดตทันที',
         })
       } else if (activeCustomPage) {
         await publishDynamicPage({ ...activeCustomPage, blocks }, publisher)
@@ -434,9 +469,15 @@ export default function VisualEditorPage() {
   }
 
   const handleResetHomeToBento = async () => {
-    if (!window.confirm('ต้องการกลับไปแสดงหน้าแรก Bento Studio มาตรฐานใช่หรือไม่?')) return
+    if (!window.confirm('ต้องการรีเซ็ตหน้าแรกกลับเป็นค่าเริ่มต้น Bento Studio ใช่หรือไม่?')) return
     try {
-      await resetHomeLayoutToDefault()
+      const defaults = getDefaultHomeBentoConfig()
+      setHomeConfig(defaults)
+      setBlocks([])
+      localStorage.removeItem(LOCAL_HOME_CONFIG_KEY)
+      localStorage.removeItem(LOCAL_STORAGE_KEY)
+      await publishHomeBentoConfig(defaults, user?.displayName || 'ครูเภา')
+      await resetHomeLayoutToDefault().catch(() => {})
       setNotification({
         type: 'success',
         message: 'รีเซ็ตหน้าแรกกลับเป็นดีไซน์ Bento Studio มาตรฐานเรียบร้อยแล้ว!',
@@ -593,10 +634,41 @@ export default function VisualEditorPage() {
       {/* 2-Pane Google Sites-Style Workspace */}
       <div className="studio-v2-workspace">
         <main
-          className={`studio-v2-canvas-area device-${deviceMode} ${viewMode === 'student' ? 'canvas-student' : 'canvas-edit'}`}
+          className={`studio-v2-canvas-area device-${deviceMode} ${viewMode === 'student' ? 'canvas-student' : 'canvas-edit'}${activePageId === 'home_layout' ? ' is-wysiwyg-home' : ''}`}
         >
           <div className="studio-v2-canvas-frame">
-            {blocks.length === 0 ? (
+            {activePageId === 'home_layout' ? (
+              <HomeBentoView
+                config={homeConfig}
+                isEditMode={viewMode === 'edit'}
+                onEditSection={(sec) => setEditingHomeSection(sec)}
+              >
+                {blocks.length > 0 && (
+                  <div className="bento-extra-blocks">
+                    {blocks.map((block, index) => (
+                      <BlockWrapper
+                        key={block.id}
+                        block={block}
+                        index={index}
+                        totalBlocks={blocks.length}
+                        viewMode={viewMode}
+                        onMoveUp={handleMoveUp}
+                        onMoveDown={handleMoveDown}
+                        onOpenSettings={(b) => setActiveSettingsBlock(b)}
+                        onDuplicate={handleDuplicate}
+                        onDelete={handleDelete}
+                        onDragStart={handleDragStart}
+                        onDragOver={handleDragOver}
+                        onDragEnd={handleDragEnd}
+                        isDragOver={dragOverIndex === index && draggedIndex !== index}
+                      >
+                        <BlockRenderer block={block} isEditMode={viewMode === 'edit'} />
+                      </BlockWrapper>
+                    ))}
+                  </div>
+                )}
+              </HomeBentoView>
+            ) : blocks.length === 0 ? (
               <div className="editor-empty-placeholder" style={{ margin: '48px auto', maxWidth: '540px' }}>
                 <span className="placeholder-icon">🎨</span>
                 <h3>หน้านี้ยังว่างเปล่า</h3>
@@ -652,6 +724,14 @@ export default function VisualEditorPage() {
         isOpen={Boolean(activeSettingsBlock)}
         onClose={() => setActiveSettingsBlock(null)}
         onSave={handleSaveSettings}
+      />
+
+      <HomeSectionModal
+        key={editingHomeSection || 'closed'}
+        section={editingHomeSection}
+        config={homeConfig}
+        onClose={() => setEditingHomeSection(null)}
+        onSave={(nextConfig) => setHomeConfig(nextConfig)}
       />
     </div>
   )

@@ -3363,3 +3363,86 @@ html[data-nav-dir="backward"]::view-transition-new(root) {
   text-align: left;
   cursor: pointer;
 }
+
+
+/* ==========================================================
+   100% WYSIWYG Home Preview Inside KDC Studio Editor
+   ========================================================== */
+.bento-slider-span7 {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+}
+
+.bento-slider-span7 > .bento-slider-card {
+  grid-column: auto;
+  height: 100%;
+}
+
+.bento-extra-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.editable-section-host {
+  position: relative;
+}
+
+.wysiwyg-edit-chip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #5434ae, #7954df);
+  color: #ffffff;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(42, 24, 99, 0.3);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.wysiwyg-edit-chip:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 26px rgba(42, 24, 99, 0.42);
+}
+
+/* Scope fixed background inside Studio canvas so it stays inside the preview frame */
+.studio-v2-canvas-area.is-wysiwyg-home {
+  padding: 16px;
+}
+
+.studio-v2-canvas-area.is-wysiwyg-home .studio-v2-canvas-frame {
+  max-width: 1320px;
+}
+
+.bento-home-wrapper.is-studio-preview {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(34, 21, 78, 0.16);
+  border: 2px solid rgba(84, 52, 174, 0.18);
+}
+
+.bento-home-wrapper.is-studio-preview .bento-fixed-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.bento-home-wrapper.is-studio-preview .bento-scenic-hero {
+  min-height: 540px;
+}
+
+.bento-home-wrapper.is-studio-preview .bento-scenic-inner {
+  padding-top: 64px;
+}
+
+@media (max-width: 1024px) {
+  .bento-slider-span7 {
+    grid-column: span 12;
+  }
+}
