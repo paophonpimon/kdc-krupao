@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SubpageHero } from '../components/bento/SubpageHero'
+import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 import { mediaCategories, mediaItems, type MediaCategory } from '../data/media'
 
 const MEDIA_TONES: Record<MediaCategory, { label: string; colorClass: string }> = {
@@ -155,6 +156,7 @@ function MediaPage() {
           <p>ลองเลือกหมวดหมู่อื่นหรือเปลี่ยนคำค้นหา</p>
         </div>
       )}
+      <PageExtraBlocks pageId="builtin_media" />
     </main>
   )
 }

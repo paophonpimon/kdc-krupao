@@ -5,15 +5,22 @@ import { BlockRenderer } from '../../components/editor/BlockRenderer'
 import { BlockSettingsModal } from '../../components/editor/BlockSettingsModal'
 import { BlockWrapper } from '../../components/editor/BlockWrapper'
 import { HomeSectionModal } from '../../components/editor/HomeSectionModal'
-import { StudioSidebar } from '../../components/editor/StudioSidebar'
+import { BUILTIN_STUDIO_PAGES, StudioSidebar } from '../../components/editor/StudioSidebar'
 import '../../components/editor/editor.css'
 import { useAuth } from '../../context/AuthContext'
+import AboutPage from '../AboutPage'
+import ClassroomsPage from '../ClassroomsPage'
+import DownloadsPage from '../DownloadsPage'
+import LessonsPage from '../LessonsPage'
+import MediaPage from '../MediaPage'
 import {
   deleteDynamicPage,
   fetchAllDynamicPages,
   fetchHomeLayout,
+  fetchPageBlocks,
   publishDynamicPage,
   publishHomeLayout,
+  publishPageBlocks,
   resetHomeLayoutToDefault,
 } from '../../services/pageService'
 import {
@@ -287,6 +294,7 @@ export default function VisualEditorPage() {
   }, [notification])
 
   const activeCustomPage = pages.find((p) => p.id === activePageId) || null
+  const activeBuiltinPage = BUILTIN_STUDIO_PAGES.find((p) => p.id === activePageId) || null
 
   const commitBlocks = (updater: (prev: EditorBlock[]) => EditorBlock[]) => {
     setBlocks((prev) => {
@@ -318,7 +326,7 @@ export default function VisualEditorPage() {
     setBlocks(next)
   }
 
-  const handleSelectPage = (pageId: string) => {
+  const handleSelectPage = async (pageId: string) => {
     setActivePageId(pageId)
     setHistoryPast([])
     setHistoryFuture([])
@@ -336,6 +344,9 @@ export default function VisualEditorPage() {
         // ignore
       }
       setBlocks([])
+    } else if (pageId.startsWith('builtin_')) {
+      const remoteBlocks = await fetchPageBlocks(pageId)
+      setBlocks(remoteBlocks)
     } else {
       const target = pages.find((p) => p.id === pageId)
       setBlocks(target?.blocks || [])
@@ -450,6 +461,12 @@ export default function VisualEditorPage() {
           type: 'success',
           message: '🚀 เผยแพร่หน้าแรก (/) ขึ้น Cloud Firestore สำเร็จแล้ว! หน้าจริงอัปเดตทันที',
         })
+      } else if (activeBuiltinPage) {
+        await publishPageBlocks(activeBuiltinPage.id, activeBuiltinPage.title, blocks, publisher)
+        setNotification({
+          type: 'success',
+          message: `🚀 เผยแพร่บล็อกในหน้า "${activeBuiltinPage.title}" (${activeBuiltinPage.path}) สำเร็จแล้ว!`,
+        })
       } else if (activeCustomPage) {
         await publishDynamicPage({ ...activeCustomPage, blocks }, publisher)
         setNotification({
@@ -555,7 +572,12 @@ export default function VisualEditorPage() {
           <div className="studio-v2-title">
             <strong>KDC Studio</strong>
             <span>
-              กำลังแก้ไข: {activeCustomPage ? `${activeCustomPage.title} (/p/${activeCustomPage.slug})` : 'หน้าแรก (/)'}
+              กำลังแก้ไข:{' '}
+              {activeCustomPage
+                ? `${activeCustomPage.title} (/p/${activeCustomPage.slug})`
+                : activeBuiltinPage
+                  ? `${activeBuiltinPage.title} (${activeBuiltinPage.path})`
+                  : 'หน้าแรก (/)'}
             </span>
           </div>
         </div>
@@ -668,6 +690,41 @@ export default function VisualEditorPage() {
                   </div>
                 )}
               </HomeBentoView>
+            ) : activeBuiltinPage ? (
+              <div className="studio-builtin-preview-wrap">
+                <div className="studio-builtin-live-preview" aria-label={`ตัวอย่างหน้า ${activeBuiltinPage.title}`}>
+                  {activePageId === 'builtin_classrooms' && <ClassroomsPage />}
+                  {activePageId === 'builtin_lessons' && <LessonsPage />}
+                  {activePageId === 'builtin_media' && <MediaPage />}
+                  {activePageId === 'builtin_downloads' && <DownloadsPage />}
+                  {activePageId === 'builtin_about' && <AboutPage />}
+                </div>
+                <div className="studio-builtin-extra-zone">
+                  <div className="studio-builtin-zone-label">
+                    ➕ บล็อกเนื้อหาเพิ่มเติมของหน้า "{activeBuiltinPage.title}" ({blocks.length} บล็อก) — กดแท็บ แทรก ด้านขวาเพื่อเพิ่มวิดีโอ, PDF, ภาพสไลด์ หรือข้อความลงหน้านี้ได้เลย
+                  </div>
+                  {blocks.map((block, index) => (
+                    <BlockWrapper
+                      key={block.id}
+                      block={block}
+                      index={index}
+                      totalBlocks={blocks.length}
+                      viewMode={viewMode}
+                      onMoveUp={handleMoveUp}
+                      onMoveDown={handleMoveDown}
+                      onOpenSettings={(b) => setActiveSettingsBlock(b)}
+                      onDuplicate={handleDuplicate}
+                      onDelete={handleDelete}
+                      onDragStart={handleDragStart}
+                      onDragOver={handleDragOver}
+                      onDragEnd={handleDragEnd}
+                      isDragOver={dragOverIndex === index && draggedIndex !== index}
+                    >
+                      <BlockRenderer block={block} isEditMode={viewMode === 'edit'} />
+                    </BlockWrapper>
+                  ))}
+                </div>
+              </div>
             ) : blocks.length === 0 ? (
               <div className="editor-empty-placeholder" style={{ margin: '48px auto', maxWidth: '540px' }}>
                 <span className="placeholder-icon">🎨</span>

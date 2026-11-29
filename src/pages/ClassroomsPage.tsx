@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SubpageHero } from '../components/bento/SubpageHero'
+import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 import {
   classroomCategories,
   classroomLevels,
@@ -123,6 +124,7 @@ function ClassroomsPage() {
           <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองระดับชั้นแล้วลองใหม่อีกครั้ง</p>
         </div>
       )}
+      <PageExtraBlocks pageId="builtin_classrooms" />
     </main>
   )
 }

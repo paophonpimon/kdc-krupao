@@ -20,6 +20,15 @@ type StudioSidebarProps = {
   onResetHomeToBento?: () => void
 }
 
+export const BUILTIN_STUDIO_PAGES = [
+  { id: 'home_layout', icon: '🏠', title: 'หน้าแรก (Home)', path: '/' },
+  { id: 'builtin_classrooms', icon: '🏫', title: 'ห้องเรียน', path: '/classrooms' },
+  { id: 'builtin_lessons', icon: '📚', title: 'บทเรียน', path: '/lessons' },
+  { id: 'builtin_media', icon: '🎬', title: 'สื่อ & นวัตกรรม', path: '/media' },
+  { id: 'builtin_downloads', icon: '📄', title: 'คลังดาวน์โหลด', path: '/downloads' },
+  { id: 'builtin_about', icon: '👩‍🏫', title: 'เกี่ยวกับครู', path: '/about' },
+] as const
+
 const INSERT_BLOCKS: Array<{
   type: BlockType
   icon: string
@@ -88,7 +97,7 @@ export function StudioSidebar({
           className={tab === 'pages' ? 'active' : ''}
           onClick={() => setTab('pages')}
         >
-          📑 หน้าเว็บ ({pages.length + 1})
+          📑 หน้าเว็บ ({BUILTIN_STUDIO_PAGES.length + pages.length})
         </button>
         <button
           type="button"
@@ -126,17 +135,20 @@ export function StudioSidebar({
           <div className="studio-sidebar-hint">เลือกหน้าเพื่อแก้ไข หรือสร้างหน้าใหม่</div>
 
           <div className="studio-page-list">
-            <button
-              type="button"
-              className={`studio-page-row${activePageId === 'home_layout' ? ' active' : ''}`}
-              onClick={() => onSelectPage('home_layout')}
-            >
-              <span>🏠</span>
-              <div>
-                <strong>หน้าแรก (Home)</strong>
-                <small>เส้นทาง: /</small>
-              </div>
-            </button>
+            {BUILTIN_STUDIO_PAGES.map((bp) => (
+              <button
+                key={bp.id}
+                type="button"
+                className={`studio-page-row${activePageId === bp.id ? ' active' : ''}`}
+                onClick={() => onSelectPage(bp.id)}
+              >
+                <span>{bp.icon}</span>
+                <div>
+                  <strong>{bp.title}</strong>
+                  <small>เส้นทาง: {bp.path}</small>
+                </div>
+              </button>
+            ))}
 
             {pages.map((page) => (
               <div

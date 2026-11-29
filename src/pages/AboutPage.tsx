@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SubpageHero } from '../components/bento/SubpageHero'
+import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 
 function AboutPage() {
   return (
@@ -81,6 +82,7 @@ function AboutPage() {
           </dl>
         </article>
       </section>
+      <PageExtraBlocks pageId="builtin_about" />
     </main>
   )
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SubpageHero } from '../components/bento/SubpageHero'
+import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 import { classrooms } from '../data/classrooms'
 import { lessonLevels, lessons, lessonSubjects } from '../data/lessons'
 
@@ -122,6 +123,7 @@ function LessonsPage() {
           <p>ลองเปลี่ยนคำค้นหาหรือตัวกรองรายวิชาแล้วค้นหาอีกครั้ง</p>
         </div>
       )}
+      <PageExtraBlocks pageId="builtin_lessons" />
     </main>
   )
 }

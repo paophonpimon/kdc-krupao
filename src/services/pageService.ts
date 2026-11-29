@@ -20,6 +20,72 @@ export interface HomeLayoutDocument {
 const PAGES_COLLECTION = collection(db, 'pages')
 const HOME_PAGE_DOC_REF = doc(db, 'pages', 'home_layout')
 
+export const BUILTIN_PAGE_IDS = [
+  'home_layout',
+  'builtin_classrooms',
+  'builtin_lessons',
+  'builtin_media',
+  'builtin_downloads',
+  'builtin_about',
+] as const
+
+export async function publishPageBlocks(
+  pageId: string,
+  title: string,
+  blocks: EditorBlock[],
+  publishedBy: string = 'ครูเภา',
+): Promise<void> {
+  const ref = doc(db, 'pages', pageId)
+  await setDoc(ref, {
+    id: pageId,
+    slug: pageId,
+    title,
+    showInNav: false,
+    order: 0,
+    blocks,
+    updatedAt: serverTimestamp(),
+    publishedBy,
+  })
+}
+
+export async function fetchPageBlocks(pageId: string): Promise<EditorBlock[]> {
+  try {
+    const snap = await getDoc(doc(db, 'pages', pageId))
+    if (snap.exists()) {
+      const data = snap.data() as HomeLayoutDocument
+      if (Array.isArray(data.blocks)) return data.blocks
+    }
+  } catch (error) {
+    console.warn(`[KDC Firebase] Could not fetch ${pageId}:`, error)
+  }
+  return []
+}
+
+export function subscribeToPageBlocks(
+  pageId: string,
+  onUpdate: (blocks: EditorBlock[]) => void,
+): () => void {
+  try {
+    return onSnapshot(
+      doc(db, 'pages', pageId),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as HomeLayoutDocument
+          if (Array.isArray(data.blocks)) {
+            onUpdate(data.blocks)
+            return
+          }
+        }
+        onUpdate([])
+      },
+      () => onUpdate([]),
+    )
+  } catch {
+    onUpdate([])
+    return () => {}
+  }
+}
+
 /**
  * Publish / Save block layout to Firestore pages/home_layout
  */
@@ -129,7 +195,7 @@ export async function fetchAllDynamicPages(): Promise<DynamicPageDocument[]> {
     const snap = await getDocs(PAGES_COLLECTION)
     const result: DynamicPageDocument[] = []
     snap.forEach((docSnap) => {
-      if (docSnap.id === 'home_layout') return
+      if ((BUILTIN_PAGE_IDS as readonly string[]).includes(docSnap.id)) return
       const data = docSnap.data() as Partial<DynamicPageDocument>
       if (data.slug && data.title && Array.isArray(data.blocks)) {
         result.push({

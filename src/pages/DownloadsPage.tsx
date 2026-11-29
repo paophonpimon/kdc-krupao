@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { SubpageHero } from '../components/bento/SubpageHero'
+import { PageExtraBlocks } from '../components/editor/PageExtraBlocks'
 import { downloads, downloadTypes } from '../data/downloads'
 
 function DownloadsPage() {
@@ -119,6 +120,7 @@ function DownloadsPage() {
           <p>ลองเลือกประเภทไฟล์อื่นหรือเปลี่ยนคำค้นหา</p>
         </div>
       )}
+      <PageExtraBlocks pageId="builtin_downloads" />
     </main>
   )
 }
