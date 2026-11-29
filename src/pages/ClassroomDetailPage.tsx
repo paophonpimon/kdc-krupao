@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { TypewriterText } from '../components/bento/TypewriterText'
 import { classrooms } from '../data/classrooms'
 import { getCoursePageContent, type KnowledgeItemType } from '../data/courseUnits'
 
@@ -79,7 +80,7 @@ function ClassroomDetailPage() {
   return (
     <main className="course-studio-page">
       {/* Rich Scenic Subject Banner */}
-      <section className={`course-banner ${classroom.accent}`}>
+      <section className={`course-banner anim-rise anim-d1 ${classroom.accent}`}>
         <img
           src="/assets/images/kdc-hero-background.png"
           alt=""
@@ -93,13 +94,20 @@ function ClassroomDetailPage() {
               ‹ ห้องเรียนทั้งหมด
             </Link>
             <span className="course-level-tag">
-              {classroom.code} • {classroom.room} • {classroom.level}
+              {classroom.code} • {classroom.level}
             </span>
           </div>
 
           <div className="course-banner-body">
             <div>
-              <h1>{classroom.title}</h1>
+              <h1 aria-label={classroom.title}>
+                <TypewriterText
+                  phrases={[classroom.title]}
+                  loop={false}
+                  typingSpeed={55}
+                  className="sub-hero-typewriter"
+                />
+              </h1>
               <p>{classroom.description}</p>
             </div>
             <div className="course-banner-stats">
@@ -136,7 +144,7 @@ function ClassroomDetailPage() {
       {/* 2-Pane Modern Classroom Workspace */}
       <div className="course-workspace">
         {/* Left Navigation Rail: Units & Teaching Plans */}
-        <aside className="course-sidebar" aria-label="สารบัญหน่วยการเรียนรู้">
+        <aside className="course-sidebar anim-rise anim-d2" aria-label="สารบัญหน่วยการเรียนรู้">
           <div className="sidebar-section-label">สารบัญบทเรียน</div>
           <nav className="course-unit-nav">
             {content.units.map((unit) => {
@@ -180,7 +188,7 @@ function ClassroomDetailPage() {
         </aside>
 
         {/* Right Focus Stage: Active Unit OR Teaching Plans */}
-        <div className="course-stage">
+        <div key={activeTab} className="course-stage anim-rise anim-d2">
           {activeUnit ? (
             <>
               {/* Active Unit Heading */}

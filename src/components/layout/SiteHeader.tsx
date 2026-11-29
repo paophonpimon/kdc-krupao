@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, MouseEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { navigationItems } from '../../data/navigation'
@@ -12,6 +13,12 @@ function SiteHeader() {
   const [isHovered, setIsHovered] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [customPages, setCustomPages] = useState<DynamicPageDocument[]>([])
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; visible: boolean }>({
+    left: 0,
+    width: 0,
+    visible: false,
+  })
+  const navRef = useRef<HTMLElement | null>(null)
   const location = useLocation()
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -22,6 +29,31 @@ function SiteHeader() {
     })
     return () => unsubscribe()
   }, [])
+
+  // Measure active NavLink so the purple pill glides smoothly across the Topbar
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const navEl = navRef.current
+      if (!navEl) return
+      const activeEl = navEl.querySelector<HTMLAnchorElement>('a.active')
+      if (!activeEl) {
+        setPillStyle((prev) => ({ ...prev, visible: false }))
+        return
+      }
+      setPillStyle({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+        visible: true,
+      })
+    }
+
+    const frame = window.requestAnimationFrame(updatePill)
+    window.addEventListener('resize', updatePill)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', updatePill)
+    }
+  }, [location.pathname, customPages.length])
 
   useEffect(() => {
     setMenuOpen(false)
@@ -58,6 +90,47 @@ function SiteHeader() {
     document.addEventListener('keydown', closeOnEscape)
     return () => document.removeEventListener('keydown', closeOnEscape)
   }, [menuOpen])
+
+  const getNavOrderIndex = (path: string) => {
+    const baseIdx = navigationItems.findIndex((item) =>
+      item.to === '/' ? path === '/' : path.startsWith(item.to),
+    )
+    if (baseIdx !== -1) return baseIdx
+    const customIdx = customPages.findIndex((p) => path === `/p/${p.slug}`)
+    if (customIdx !== -1) return navigationItems.length + customIdx
+    return 0
+  }
+
+  const handleNavClick = (event: MouseEvent<HTMLAnchorElement>, targetPath: string) => {
+    setMenuOpen(false)
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0 ||
+      location.pathname === targetPath
+    ) {
+      return
+    }
+
+    const currentIdx = getNavOrderIndex(location.pathname)
+    const targetIdx = getNavOrderIndex(targetPath)
+    document.documentElement.dataset.navDir = targetIdx >= currentIdx ? 'forward' : 'backward'
+
+    const docWithTransition = document as Document & {
+      startViewTransition?: (cb: () => void) => unknown
+    }
+
+    if (typeof docWithTransition.startViewTransition === 'function') {
+      event.preventDefault()
+      docWithTransition.startViewTransition(() => {
+        flushSync(() => {
+          navigate(targetPath)
+        })
+      })
+    }
+  }
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -96,16 +169,26 @@ function SiteHeader() {
         </Link>
 
         <nav
+          ref={navRef}
           className={`bento-nav${menuOpen ? ' is-open' : ''}`}
           id="main-navigation"
           aria-label="เมนูหลัก"
         >
+          <span
+            className="bento-nav-glide-pill"
+            aria-hidden="true"
+            style={{
+              opacity: pillStyle.visible ? 1 : 0,
+              width: `${pillStyle.width}px`,
+              transform: `translateX(${pillStyle.left}px)`,
+            }}
+          />
           {navigationItems.map((item) => (
             <NavLink
               end={item.to === '/'}
               key={item.to}
               to={item.to}
-              onClick={() => setMenuOpen(false)}
+              onClick={(event) => handleNavClick(event, item.to)}
             >
               {item.label}
             </NavLink>
@@ -114,7 +197,7 @@ function SiteHeader() {
             <NavLink
               key={page.id}
               to={`/p/${page.slug}`}
-              onClick={() => setMenuOpen(false)}
+              onClick={(event) => handleNavClick(event, `/p/${page.slug}`)}
             >
               {page.title}
             </NavLink>

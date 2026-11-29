@@ -43,7 +43,7 @@ function ClassroomsPage() {
         ]}
       />
 
-      <section className="bento-card sub-bento-toolbar" aria-label="ตัวกรองห้องเรียน">
+      <section className="bento-card sub-bento-toolbar anim-rise anim-d2" aria-label="ตัวกรองห้องเรียน">
         <div className="sub-search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
             <circle cx="11" cy="11" r="7" />
@@ -86,27 +86,32 @@ function ClassroomsPage() {
 
       {filteredClassrooms.length > 0 ? (
         <section className="sub-classrooms-grid" aria-label="รายการห้องเรียน">
-          {filteredClassrooms.map((classroom) => (
+          {filteredClassrooms.map((classroom, idx) => (
             <Link
               key={classroom.id}
               to={`/classrooms/${classroom.id}`}
-              className={`bento-card bento-course-card ${classroom.accent}`}
+              className={`bento-card bento-course-card course-card-rich anim-rise ${classroom.accent}`}
+              style={{ animationDelay: `${140 + idx * 55}ms` }}
             >
-              <div className="bento-course-top">
-                <span className="bento-course-badge" aria-hidden="true">
-                  {classroom.symbol}
-                </span>
-                <div className="bento-course-info">
-                  <span className="course-cat-mini">{classroom.category}</span>
+              <div className="course-rich-banner">
+                <div className="course-rich-banner-top">
+                  <span className="course-rich-cat">{classroom.category}</span>
+                  <span className="course-rich-code">{classroom.code}</span>
+                </div>
+                <div className="course-rich-title-row">
+                  <span className="course-rich-symbol" aria-hidden="true">
+                    {classroom.symbol}
+                  </span>
                   <h3>{classroom.title}</h3>
-                  <p>
-                    {classroom.code} • {classroom.room}
-                  </p>
                 </div>
               </div>
-              <p className="course-desc-clamp">{classroom.description}</p>
+
+              <div className="course-rich-body">
+                <p>{classroom.description}</p>
+              </div>
+
               <div className="bento-course-foot">
-                <span>ผู้เรียน {classroom.students} คน</span>
+                <span>{classroom.level}</span>
                 <strong>เข้าห้องเรียน ›</strong>
               </div>
             </Link>

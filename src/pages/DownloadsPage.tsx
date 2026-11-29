@@ -34,7 +34,7 @@ function DownloadsPage() {
         ]}
       />
 
-      <section className="bento-card sub-bento-toolbar" aria-label="ตัวกรองไฟล์ดาวน์โหลด">
+      <section className="bento-card sub-bento-toolbar anim-rise anim-d2" aria-label="ตัวกรองไฟล์ดาวน์โหลด">
         <div className="sub-search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
             <circle cx="11" cy="11" r="7" />
@@ -73,38 +73,45 @@ function DownloadsPage() {
 
       {filteredDownloads.length > 0 ? (
         <section className="sub-downloads-grid" aria-label="รายการไฟล์ดาวน์โหลด">
-          {filteredDownloads.map((item) => (
-            <article className="bento-card sub-download-card" key={item.id}>
-              <div className="sub-download-sheet" aria-hidden="true">
-                <span className={`sub-file-pill type-${item.fileType.toLowerCase()}`}>
-                  {item.fileType}
-                </span>
-                <div className="sheet-lines">
-                  <span className="l1" />
-                  <span className="l2" />
-                  <span className="l3" />
-                </div>
-              </div>
-              <div className="sub-download-body">
-                <span className="sub-download-cat">{item.category}</span>
-                <h3>{item.title}</h3>
-                <p>
-                  {item.size} • อัปเดต {item.date}
-                </p>
-              </div>
+          {filteredDownloads.map((item, idx) => {
+            const accent =
+              item.fileType === 'PDF' ? 'pink' : item.fileType === 'DOCX' ? 'blue' : 'orange'
+            return (
               <button
                 type="button"
-                className="sub-download-btn"
+                className={`bento-card bento-course-card course-card-rich course-btn-reset anim-rise ${accent}`}
+                style={{ animationDelay: `${140 + idx * 55}ms` }}
+                key={item.id}
                 onClick={() =>
                   setNotice(
                     `📄 ${item.title} (${item.fileType}) — แนบลิงก์ไฟล์ Google Drive จริงได้ทันทีผ่านหน้า KDC Studio`,
                   )
                 }
               >
-                เปิดดู / ดาวน์โหลด
+                <div className="course-rich-banner">
+                  <div className="course-rich-banner-top">
+                    <span className="course-rich-cat">{item.category}</span>
+                    <span className="course-rich-code">{item.fileType}</span>
+                  </div>
+                  <div className="course-rich-title-row">
+                    <span className="course-rich-symbol" aria-hidden="true">
+                      📄
+                    </span>
+                    <h3>{item.title}</h3>
+                  </div>
+                </div>
+                <div className="course-rich-body">
+                  <p>
+                    ขนาดไฟล์ {item.size} • อัปเดตเมื่อ {item.date}
+                  </p>
+                </div>
+                <div className="bento-course-foot">
+                  <span>ไฟล์ {item.fileType}</span>
+                  <strong>เปิดดู / ดาวน์โหลด ›</strong>
+                </div>
               </button>
-            </article>
-          ))}
+            )
+          })}
         </section>
       ) : (
         <div className="bento-card sub-empty-card">

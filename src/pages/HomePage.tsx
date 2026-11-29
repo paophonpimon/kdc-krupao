@@ -194,21 +194,22 @@ function HomePage() {
                 <Link
                   key={classroom.id}
                   to={`/classrooms/${classroom.id}`}
-                  className={`bento-course-card ${classroom.accent}`}
+                  className={`bento-course-card course-card-rich compact ${classroom.accent}`}
                 >
-                  <div className="bento-course-top">
-                    <span className="bento-course-badge" aria-hidden="true">
-                      {classroom.symbol}
-                    </span>
-                    <div className="bento-course-info">
+                  <div className="course-rich-banner">
+                    <div className="course-rich-banner-top">
+                      <span className="course-rich-cat">{classroom.category}</span>
+                      <span className="course-rich-code">{classroom.code}</span>
+                    </div>
+                    <div className="course-rich-title-row">
+                      <span className="course-rich-symbol" aria-hidden="true">
+                        {classroom.symbol}
+                      </span>
                       <h3>{classroom.title}</h3>
-                      <p>
-                        {classroom.code} • {classroom.room}
-                      </p>
                     </div>
                   </div>
                   <div className="bento-course-foot">
-                    <span>นักเรียน {classroom.students} คน</span>
+                    <span>{classroom.level}</span>
                     <strong>เข้าห้องเรียน ›</strong>
                   </div>
                 </Link>

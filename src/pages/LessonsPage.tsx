@@ -44,7 +44,7 @@ function LessonsPage() {
         ]}
       />
 
-      <section className="bento-card sub-bento-toolbar" aria-label="ตัวกรองบทเรียน">
+      <section className="bento-card sub-bento-toolbar anim-rise anim-d2" aria-label="ตัวกรองบทเรียน">
         <div className="sub-search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
             <circle cx="11" cy="11" r="7" />
@@ -87,25 +87,33 @@ function LessonsPage() {
 
       {filteredLessons.length > 0 ? (
         <section className="sub-lessons-grid" aria-label="รายการบทเรียน">
-          {filteredLessons.map((lesson) => (
-            <article className={`bento-card sub-lesson-card accent-${lesson.accent}`} key={lesson.id}>
-              <div className="sub-lesson-head">
-                <span className="sub-lesson-symbol" aria-hidden="true">
-                  {lesson.symbol}
-                </span>
-                <div className="sub-lesson-tags">
-                  <span className="tag-primary">{lesson.subject}</span>
-                  <span className="tag-level">{lesson.level.replace('มัธยมศึกษาปีที่ ', 'ม.')}</span>
+          {filteredLessons.map((lesson, idx) => (
+            <Link
+              to={resolveClassroomLink(lesson.subject)}
+              className={`bento-card bento-course-card course-card-rich anim-rise ${lesson.accent}`}
+              style={{ animationDelay: `${140 + idx * 55}ms` }}
+              key={lesson.id}
+            >
+              <div className="course-rich-banner">
+                <div className="course-rich-banner-top">
+                  <span className="course-rich-cat">{lesson.subject}</span>
+                  <span className="course-rich-code">{lesson.level.replace('มัธยมศึกษาปีที่ ', 'ม.')}</span>
+                </div>
+                <div className="course-rich-title-row">
+                  <span className="course-rich-symbol" aria-hidden="true">
+                    {lesson.symbol}
+                  </span>
+                  <h3>{lesson.title}</h3>
                 </div>
               </div>
-              <h3>{lesson.title}</h3>
-              <p>{lesson.description}</p>
-              <div className="sub-lesson-foot">
-                <Link to={resolveClassroomLink(lesson.subject)} className="sub-lesson-link">
-                  เปิดดูในห้องเรียน →
-                </Link>
+              <div className="course-rich-body">
+                <p>{lesson.description}</p>
               </div>
-            </article>
+              <div className="bento-course-foot">
+                <span>{lesson.level}</span>
+                <strong>เปิดดูในห้องเรียน ›</strong>
+              </div>
+            </Link>
           ))}
         </section>
       ) : (

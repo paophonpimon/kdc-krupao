@@ -49,7 +49,7 @@ export const defaultBentoHero: BentoHeroData = {
     'ห้องเรียนภาษาไทยออนไลน์ของครูเภา รวมสื่อการสอน นวัตกรรม และคลังความรู้ให้เรียนสนุก เข้าใจง่ายได้ทุกที่ทุกเวลา',
   bgImageUrl: '/assets/images/kdc-hero-background.png',
   primaryCta: { label: 'เข้าสู่ห้องเรียน ›', to: '/classrooms' },
-  secondaryCta: { label: 'สื่อและนวัตกรรม', to: '/media' },
+  secondaryCta: { label: 'สื่อ & นวัตกรรม', to: '/media' },
 }
 
 export const defaultBentoProfile: BentoProfileData = {

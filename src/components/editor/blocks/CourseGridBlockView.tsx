@@ -6,11 +6,11 @@ type CourseGridBlockViewProps = {
   isEditMode?: boolean
 }
 
-export function CourseGridBlockView({ data }: CourseGridBlockViewProps) {
-  const columnsClass = `grid-cols-${data.columns || 3}`
+export function CourseGridBlockView({ data, isEditMode }: CourseGridBlockViewProps) {
+  const columnsClass = `grid-cols-${data.columns || 2}`
 
   return (
-    <section className="editor-coursegrid-block">
+    <section className="studio-block-card editor-coursegrid-block">
       <div className="editor-block-header-text">
         <h2 className="editor-block-title">{data.sectionTitle || 'ห้องเรียนของฉัน'}</h2>
         {data.sectionSubtitle && <p className="editor-block-desc">{data.sectionSubtitle}</p>}
@@ -19,31 +19,38 @@ export function CourseGridBlockView({ data }: CourseGridBlockViewProps) {
       {data.courses && data.courses.length > 0 ? (
         <div className={`editor-course-grid ${columnsClass}`}>
           {data.courses.map((course) => (
-            <article className={`classroom-card ${course.accent || 'pink'}`} key={course.id}>
-              <div className="classroom-cover">
-                <div className="cover-placeholder" aria-label="ตำแหน่งสำหรับรูปปกห้องเรียน">
-                  <span>{course.symbol || 'ท'}</span>
+            <Link
+              key={course.id}
+              to={isEditMode ? '#' : course.link || '/classrooms'}
+              onClick={(e) => isEditMode && e.preventDefault()}
+              className={`bento-card bento-course-card course-card-rich compact ${course.accent || 'pink'}`}
+            >
+              <div className="course-rich-banner">
+                <div className="course-rich-banner-top">
+                  <span className="course-rich-cat">{course.room || 'มัธยมศึกษา'}</span>
+                  <span className="course-rich-code">{course.code}</span>
                 </div>
-                <div className="classroom-details">
+                <div className="course-rich-title-row">
+                  <span className="course-rich-symbol" aria-hidden="true">
+                    {course.symbol || 'ท'}
+                  </span>
                   <h3>{course.title}</h3>
-                  <p>{course.code}</p>
-                  <span>{course.room}</span>
                 </div>
               </div>
-              <div className="classroom-footer">
-                <span>นักเรียน {course.students || 0} คน</span>
-                <Link to={course.link || '/classrooms'}>
-                  เข้าห้องเรียน <span aria-hidden="true">›</span>
-                </Link>
+              <div className="bento-course-foot">
+                <span>{course.room || 'มัธยมศึกษา'}</span>
+                <strong>เข้าห้องเรียน ›</strong>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       ) : (
         <div className="editor-empty-placeholder">
           <span className="placeholder-icon">📚</span>
           <h3>ยังไม่มีรายวิชาในกล่องนี้</h3>
-          <p>กดปุ่ม <strong>⚙ ตั้งค่า</strong> เพื่อเพิ่มการ์ดห้องเรียนใหม่</p>
+          <p>
+            กดปุ่ม <strong>⚙ ตั้งค่า</strong> เพื่อเพิ่มการ์ดห้องเรียนใหม่
+          </p>
         </div>
       )}
     </section>

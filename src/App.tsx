@@ -36,11 +36,15 @@ function ScrollToTop() {
 }
 
 function SiteLayout() {
+  const location = useLocation()
+
   return (
     <div className="site-shell">
       <ScrollToTop />
       <SiteHeader />
-      <Outlet />
+      <div key={location.pathname} className="page-transition-stage">
+        <Outlet />
+      </div>
       <SiteFooter />
     </div>
   )

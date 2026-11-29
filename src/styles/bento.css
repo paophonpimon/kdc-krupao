@@ -198,8 +198,9 @@ body {
   margin-top: 2px;
 }
 
-/* Segmented Floating Nav Pill Dock */
+/* Segmented Floating Nav Pill Dock + Smooth Gliding Indicator */
 .bento-nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -210,25 +211,43 @@ body {
   border: 1px solid rgba(84, 52, 174, 0.08);
 }
 
+.bento-nav-glide-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5434ae, #7954df);
+  box-shadow: 0 6px 16px rgba(84, 52, 174, 0.3);
+  pointer-events: none;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
 .bento-nav a {
+  position: relative;
+  z-index: 1;
   padding: 7px 13px;
   border-radius: 999px;
   font-size: 13.5px;
   font-weight: 600;
   color: #3f3564;
   white-space: nowrap;
-  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  transition: color 220ms ease, background-color 180ms ease;
 }
 
-.bento-nav a:hover {
+.bento-nav a:hover:not(.active) {
   color: var(--bento-purple);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.65);
 }
 
 .bento-nav a.active {
   color: #ffffff;
-  background: linear-gradient(135deg, #5434ae, #7954df);
-  box-shadow: 0 6px 16px rgba(84, 52, 174, 0.3);
+  background: transparent;
+  box-shadow: none;
   font-weight: 700;
 }
 
@@ -3118,4 +3137,229 @@ body {
   .sub-about-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* ==========================================================
+   Mobile-Like Directional Horizontal Swipe Page Transitions
+   (Uses native View Transitions so Home's position: fixed stays 100% intact!)
+   ========================================================== */
+.page-transition-stage {
+  min-height: 1px;
+}
+
+/* Keep Topbar pinned smoothly across View Transitions */
+.bento-header-wrap {
+  view-transition-name: kdc-topbar;
+}
+
+::view-transition-group(kdc-topbar) {
+  z-index: 50;
+}
+
+/* Default / Forward swipe: click tab to the RIGHT -> swipe right-to-left */
+::view-transition-old(root) {
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both swipeOutLeft;
+}
+
+::view-transition-new(root) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both swipeInRight;
+}
+
+/* Backward swipe: click tab to the LEFT -> swipe left-to-right */
+html[data-nav-dir="backward"]::view-transition-old(root) {
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both swipeOutRight;
+}
+
+html[data-nav-dir="backward"]::view-transition-new(root) {
+  animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) both swipeInLeft;
+}
+
+@keyframes swipeOutLeft {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-14vw); }
+}
+
+@keyframes swipeInRight {
+  from { opacity: 0.25; transform: translateX(22vw); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes swipeOutRight {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(14vw); }
+}
+
+@keyframes swipeInLeft {
+  from { opacity: 0.25; transform: translateX(-22vw); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 820px) {
+  .bento-nav-glide-pill {
+    display: none;
+  }
+
+  .bento-nav a.active {
+    background: linear-gradient(135deg, #5434ae, #7954df);
+    color: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-stage,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+
+/* Subpage Hero Typewriter Heading */
+.sub-bento-type-heading {
+  min-height: 1.15em;
+}
+
+.sub-hero-typewriter {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sub-hero-typewriter .bento-typewriter-cursor {
+  width: 3px;
+  height: 0.92em;
+  margin-left: 6px;
+  background: linear-gradient(180deg, #ffe699, #ffffff);
+  box-shadow: 0 0 10px rgba(255, 230, 153, 0.75);
+}
+
+
+/* Rich Course Card with Colored Header Banner (Classrooms Page) */
+.course-card-rich {
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.course-rich-banner {
+  position: relative;
+  padding: 18px 20px 20px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.course-rich-banner::after {
+  content: "";
+  position: absolute;
+  top: -28px;
+  right: -28px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.course-card-rich.pink .course-rich-banner {
+  background: linear-gradient(135deg, #db2777 0%, #f472b6 100%);
+}
+.course-card-rich.blue .course-rich-banner {
+  background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+}
+.course-card-rich.orange .course-rich-banner {
+  background: linear-gradient(135deg, #d97706 0%, #f5b938 100%);
+}
+.course-card-rich.green .course-rich-banner {
+  background: linear-gradient(135deg, #059669 0%, #34d399 100%);
+}
+.course-card-rich.purple .course-rich-banner {
+  background: linear-gradient(135deg, #5434ae 0%, #8b5cf6 100%);
+}
+
+.course-rich-banner-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.course-rich-cat {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+}
+
+.course-rich-code {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.course-rich-title-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.course-rich-symbol {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.course-rich-title-row h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.course-rich-body {
+  padding: 18px 20px;
+  flex: 1;
+}
+
+.course-rich-body p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--bento-muted);
+}
+
+
+.course-card-rich.compact .course-rich-banner {
+  padding: 15px 16px 16px;
+  gap: 10px;
+}
+
+.course-card-rich.compact .course-rich-title-row h3 {
+  font-size: 18px;
+}
+
+.course-btn-reset {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
 }

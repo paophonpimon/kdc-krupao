@@ -54,12 +54,12 @@ export interface CoursePageContent {
 }
 
 const courseUnitsMap: Record<string, CoursePageContent> = {
-  'thai-2-m21102-room-2': {
+  'thai-1-m21101': {
     units: [
       {
         id: 'u1',
         unitNumber: 1,
-        title: 'การอ่านจับใจความและการวิเคราะห์สาร',
+        title: 'การอ่านออกเสียงและการอ่านจับใจความ',
         summary: 'ฝึกจับประเด็นสำคัญ แยกข้อเท็จจริง–ข้อคิดเห็น และสรุปความจากบทอ่านร่วมสมัย',
         knowledgeCards: [
           {
@@ -80,9 +80,9 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
           },
           {
             id: 'k1-3',
-            title: 'เทคนิคการเขียนสรุปความ',
+            title: 'เทคนิคการอ่านออกเสียงร้อยแก้ว',
             subtitle: 'วิดีโออธิบาย 8 นาที',
-            icon: '✍️',
+            icon: '🎙️',
             accent: 'pink',
             type: 'video',
           },
@@ -110,12 +110,12 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
       {
         id: 'u2',
         unitNumber: 2,
-        title: 'ชนิดและหน้าที่ของคำในภาษาไทย',
-        summary: 'เรียนรู้คำนาม คำสรรพนาม คำกริยา คำวิเศษณ์ และการนำไปใช้แต่งประโยคอย่างถูกต้อง',
+        title: 'เสียงและคำในภาษาไทย',
+        summary: 'เรียนรู้ระบบเสียงในภาษาไทย การประสมอักษร คำพยางค์เดียว–หลายพยางค์ และชนิดของคำ',
         knowledgeCards: [
           {
             id: 'k2-1',
-            title: 'คำนามและคำสรรพนาม',
+            title: 'ระบบเสียงพยัญชนะ สระ และวรรณยุกต์',
             subtitle: 'อินโฟกราฟิกสรุปจำง่าย',
             icon: '🏷️',
             accent: 'blue',
@@ -123,7 +123,7 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
           },
           {
             id: 'k2-2',
-            title: 'คำกริยาและคำวิเศษณ์',
+            title: 'คำเป็น คำตาย และการผันวรรณยุกต์',
             subtitle: 'ใบความรู้ PDF',
             icon: '⚡',
             accent: 'green',
@@ -131,7 +131,7 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
           },
           {
             id: 'k2-3',
-            title: 'โครงสร้างประโยคพื้นฐาน',
+            title: 'การสร้างคำและชนิดของคำเบื้องต้น',
             subtitle: 'วิดีโอทบทวน',
             icon: '🧩',
             accent: 'purple',
@@ -139,33 +139,33 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
           },
         ],
         worksheets: [
-          { id: 'w2-1', label: 'ใบงานที่ 2.1 จำแนกชนิดของคำ', meta: 'PDF' },
-          { id: 'w2-2', label: 'ใบงานที่ 2.2 แต่งประโยคสร้างสรรค์', meta: 'PDF' },
+          { id: 'w2-1', label: 'ใบงานที่ 2.1 จำแนกคำเป็น–คำตาย', meta: 'PDF' },
+          { id: 'w2-2', label: 'ใบงานที่ 2.2 การผันวรรณยุกต์', meta: 'PDF' },
         ],
         videos: [
-          { id: 'v2-1', label: 'YouTube: ชนิดของคำ 7 ชนิดจำง่าย', meta: '12 นาที' },
-          { id: 'v2-2', label: 'เกมจับคู่ชนิดของคำ (Wordwall)', meta: 'กิจกรรม' },
+          { id: 'v2-1', label: 'YouTube: เสียงในภาษาไทยจำง่ายใน 10 นาที', meta: '10 นาที' },
+          { id: 'v2-2', label: 'เกมแยกคำเป็น–คำตาย (Wordwall)', meta: 'กิจกรรม' },
         ],
         textbook: {
-          title: 'หลักภาษาและการใช้ภาษา',
-          subtitle: 'หน่วยที่ 2 • ชนิดของคำ',
+          title: 'หลักภาษาและการใช้ภาษา ม.1',
+          subtitle: 'หน่วยที่ 2 • เสียงและคำ',
           badge: 'SLIDES / PDF',
           accent: 'gold',
         },
         quizzes: [
-          { id: 'q2-1', label: 'แบบทดสอบย่อย ชนิดของคำ', meta: 'Google Forms' },
+          { id: 'q2-1', label: 'แบบทดสอบย่อย หน่วยที่ 2', meta: 'Google Forms' },
           { id: 'q2-2', label: 'Quizizz ทบทวนก่อนสอบกลางภาค', meta: '15 ข้อ' },
         ],
       },
       {
         id: 'u3',
         unitNumber: 3,
-        title: 'การเขียนเล่าเรื่องและสื่อสารอย่างสร้างสรรค์',
-        summary: 'วางโครงเรื่อง เลือกใช้ถ้อยคำให้เห็นภาพ และถ่ายทอดเรื่องราวจากประสบการณ์จริง',
+        title: 'การเขียนสื่อสารและวรรณคดี ม.1',
+        summary: 'วางโครงเรื่อง เล่าประสบการณ์อย่างสร้างสรรค์ และศึกษาวรรณคดีสำคัญระดับ ม.1',
         knowledgeCards: [
           {
             id: 'k3-1',
-            title: 'การวางโครงเรื่อง 3 องก์',
+            title: 'การวางโครงเรื่องและเขียนเล่าเรื่อง',
             subtitle: 'สไลด์ประกอบการสอน',
             icon: '🗺️',
             accent: 'gold',
@@ -173,8 +173,8 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
           },
           {
             id: 'k3-2',
-            title: 'การใช้โวหารภาพพจน์เบื้องต้น',
-            subtitle: 'ตัวอย่างงานเขียนดีเด่น',
+            title: 'นิราศภูเขาทอง & กาพย์พระไชยสุริยา',
+            subtitle: 'สรุปเนื้อหาและข้อคิด',
             icon: '✨',
             accent: 'pink',
             type: 'pdf',
@@ -182,14 +182,14 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
         ],
         worksheets: [
           { id: 'w3-1', label: 'ใบงานที่ 3.1 แผนผังโครงเรื่องของฉัน', meta: 'PDF' },
-          { id: 'w3-2', label: 'แบบประเมินการเขียนเรียงความ', meta: 'PDF' },
+          { id: 'w3-2', label: 'ใบงานวิเคราะห์คุณค่าวรรณคดี', meta: 'PDF' },
         ],
         videos: [
-          { id: 'v3-1', label: 'YouTube: เขียนเล่าเรื่องยังไงให้น่าอ่าน', meta: '9 นาที' },
+          { id: 'v3-1', label: 'YouTube: สรุปนิราศภูเขาทอง สุนทรภู่', meta: '9 นาที' },
         ],
         textbook: {
-          title: 'คู่มือการเขียนสร้างสรรค์',
-          subtitle: 'หน่วยที่ 3 • รวมตัวอย่าง',
+          title: 'วรรณคดีวิจักษ์ ม.1',
+          subtitle: 'หน่วยที่ 3 • รวมบทวิเคราะห์',
           badge: 'PDF',
           accent: 'green',
         },
@@ -202,7 +202,7 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
       {
         id: 'tp-1',
         title: 'คำอธิบายรายวิชา & โครงสร้างรายวิชา',
-        subtitle: 'ท21102 ภาษาไทย 2 (ม.1)',
+        subtitle: 'ท21101 ภาษาไทย 1 (มัธยมศึกษาปีที่ 1)',
         fileType: 'PDF',
         size: '640 KB',
       },
@@ -216,7 +216,7 @@ const courseUnitsMap: Record<string, CoursePageContent> = {
       {
         id: 'tp-3',
         title: 'แผนการจัดการเรียนรู้ หน่วยที่ 2',
-        subtitle: 'ชนิดของคำในภาษาไทย (8 ชั่วโมง)',
+        subtitle: 'เสียงและคำในภาษาไทย (8 ชั่วโมง)',
         fileType: 'PDF',
         size: '1.8 MB',
       },

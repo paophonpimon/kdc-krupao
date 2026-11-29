@@ -4,10 +4,10 @@ import { SubpageHero } from '../components/bento/SubpageHero'
 import { mediaCategories, mediaItems, type MediaCategory } from '../data/media'
 
 const MEDIA_TONES: Record<MediaCategory, { label: string; colorClass: string }> = {
-  video: { label: 'วิดีโอ', colorClass: 'tone-red' },
-  audio: { label: 'เสียง', colorClass: 'tone-purple' },
-  resource: { label: 'สื่อประกอบ', colorClass: 'tone-amber' },
-  game: { label: 'เกมและกิจกรรม', colorClass: 'tone-teal' },
+  video: { label: 'วิดีโอ', colorClass: 'pink' },
+  audio: { label: 'เสียง', colorClass: 'purple' },
+  resource: { label: 'สื่อประกอบ', colorClass: 'orange' },
+  game: { label: 'เกมและกิจกรรม', colorClass: 'green' },
 }
 
 function MediaPage() {
@@ -45,7 +45,7 @@ function MediaPage() {
         ]}
       />
 
-      <section className="bento-card sub-bento-toolbar" aria-label="ตัวกรองสื่อและนวัตกรรม">
+      <section className="bento-card sub-bento-toolbar anim-rise anim-d2" aria-label="ตัวกรองสื่อ & นวัตกรรม">
         <div className="sub-search-field">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
             <circle cx="11" cy="11" r="7" />
@@ -83,59 +83,67 @@ function MediaPage() {
       )}
 
       {filteredMedia.length > 0 ? (
-        <section className="sub-media-grid" aria-label="รายการสื่อและกิจกรรม">
-          {filteredMedia.map((item) => {
+        <section className="sub-media-grid" aria-label="รายการสื่อ & นวัตกรรม">
+          {filteredMedia.map((item, idx) => {
             const tone = MEDIA_TONES[item.category]
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`bento-card sub-media-card ${tone.colorClass}`}
+                className={`bento-card bento-course-card course-card-rich course-btn-reset anim-rise ${tone.colorClass}`}
+                style={{ animationDelay: `${140 + idx * 55}ms` }}
                 onClick={() =>
                   setNotice(
                     `📌 ${item.title} (${item.categoryLabel}) — สามารถเพิ่มลิงก์ YouTube / Canva / Wordwall จริงผ่านหน้า KDC Studio ได้เลย`,
                   )
                 }
               >
-                <div className="sub-media-top">
-                  <span className="sub-media-icon" aria-hidden="true">
-                    {item.category === 'video' && (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                        <rect x="2" y="4" width="20" height="16" rx="4" />
-                        <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none" />
-                      </svg>
-                    )}
-                    {item.category === 'audio' && (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                        <path d="M9 18V5l12-2v13" />
-                        <circle cx="6" cy="18" r="3" />
-                        <circle cx="18" cy="16" r="3" />
-                      </svg>
-                    )}
-                    {item.category === 'resource' && (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                        <rect x="3" y="3" width="18" height="18" rx="3" />
-                        <circle cx="8.5" cy="8.5" r="1.5" />
-                        <polyline points="21 15 16 10 5 21" />
-                      </svg>
-                    )}
-                    {item.category === 'game' && (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                        <rect x="2" y="6" width="20" height="12" rx="4" />
-                        <line x1="6" y1="12" x2="10" y2="12" />
-                        <line x1="8" y1="10" x2="8" y2="14" />
-                        <circle cx="16.5" cy="11" r="1" fill="currentColor" />
-                        <circle cx="18.5" cy="13" r="1" fill="currentColor" />
-                      </svg>
-                    )}
-                  </span>
-                  <span className="sub-media-badge">{item.categoryLabel}</span>
+                <div className="course-rich-banner">
+                  <div className="course-rich-banner-top">
+                    <span className="course-rich-cat">{item.categoryLabel}</span>
+                    <span className="course-rich-code">{item.subject}</span>
+                  </div>
+                  <div className="course-rich-title-row">
+                    <span className="course-rich-symbol" aria-hidden="true">
+                      {item.category === 'video' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" style={{ width: 22, height: 22 }}>
+                          <rect x="2" y="4" width="20" height="16" rx="4" />
+                          <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none" />
+                        </svg>
+                      )}
+                      {item.category === 'audio' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" style={{ width: 22, height: 22 }}>
+                          <path d="M9 18V5l12-2v13" />
+                          <circle cx="6" cy="18" r="3" />
+                          <circle cx="18" cy="16" r="3" />
+                        </svg>
+                      )}
+                      {item.category === 'resource' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" style={{ width: 22, height: 22 }}>
+                          <rect x="3" y="3" width="18" height="18" rx="3" />
+                          <circle cx="8.5" cy="8.5" r="1.5" />
+                          <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                      )}
+                      {item.category === 'game' && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" style={{ width: 22, height: 22 }}>
+                          <rect x="2" y="6" width="20" height="12" rx="4" />
+                          <line x1="6" y1="12" x2="10" y2="12" />
+                          <line x1="8" y1="10" x2="8" y2="14" />
+                          <circle cx="16.5" cy="11" r="1" fill="currentColor" />
+                          <circle cx="18.5" cy="13" r="1" fill="currentColor" />
+                        </svg>
+                      )}
+                    </span>
+                    <h3>{item.title}</h3>
+                  </div>
                 </div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                <div className="sub-media-foot">
+                <div className="course-rich-body">
+                  <p>{item.description}</p>
+                </div>
+                <div className="bento-course-foot">
                   <span>{item.subject}</span>
-                  <em>เปิดสื่อ ›</em>
+                  <strong>เปิดสื่อ &amp; นวัตกรรม ›</strong>
                 </div>
               </button>
             )

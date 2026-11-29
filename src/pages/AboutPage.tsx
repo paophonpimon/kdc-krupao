@@ -12,7 +12,7 @@ function AboutPage() {
         action={{ label: 'เข้าสู่ห้องเรียน ›', to: '/classrooms' }}
       />
 
-      <section className="bento-card sub-about-profile" aria-labelledby="teacher-name">
+      <section className="bento-card sub-about-profile anim-rise anim-d2" aria-labelledby="teacher-name">
         <div className="about-avatar-card">
           <img
             src="/assets/images/logo-โรงเรียน.png"
@@ -24,23 +24,23 @@ function AboutPage() {
 
         <div className="about-profile-copy">
           <span className="sub-about-eyebrow">ครูผู้สอนกลุ่มสาระการเรียนรู้ภาษาไทย</span>
-          <h2 id="teacher-name">ครูเภา (KDC KRUPAO)</h2>
+          <h2 id="teacher-name">ครูเภา — นางสาวพรพิมล พูลสวัสดิ์</h2>
           <p>
             ยินดีต้อนรับสู่ KDC KRUPAO พื้นที่เรียนรู้ภาษาไทยออนไลน์และแฟ้มรวมผลงานนวัตกรรมการสอน
             ที่ตั้งใจออกแบบให้บทเรียนเข้าใจง่าย สนุก มีชีวิตชีวา และเชื่อมโยงกับชีวิตจริงของผู้เรียน
           </p>
           <div className="about-chip-row" aria-label="รายวิชาที่สอน">
-            <span>ภาษาไทย</span>
-            <span>วรรณคดีไทย</span>
-            <span>การอ่านเชิงวิเคราะห์</span>
-            <span>การเขียนสร้างสรรค์</span>
-            <span>สื่อและนวัตกรรม</span>
+            <span>ภาษาไทย 1 (ม.1)</span>
+            <span>ภาษาไทย 3 (ม.5)</span>
+            <span>การป้องกันการทุจริต 1</span>
+            <span>หน้าที่พลเมือง 1</span>
+            <span>สื่อ &amp; นวัตกรรม</span>
           </div>
         </div>
       </section>
 
       <section className="sub-about-grid">
-        <article className="bento-card sub-about-box accent-purple">
+        <article className="bento-card sub-about-box accent-purple anim-rise anim-card-1">
           <span className="about-box-icon" aria-hidden="true">K</span>
           <h3>แนวคิดของ KDC KRUPAO</h3>
           <p>
@@ -49,7 +49,7 @@ function AboutPage() {
           </p>
         </article>
 
-        <article className="bento-card sub-about-box accent-gold">
+        <article className="bento-card sub-about-box accent-gold anim-rise anim-card-2">
           <span className="about-box-icon" aria-hidden="true">D</span>
           <h3>เป้าหมายของ Digital Classroom</h3>
           <p>
@@ -58,7 +58,7 @@ function AboutPage() {
           </p>
         </article>
 
-        <article className="bento-card sub-about-box accent-rose">
+        <article className="bento-card sub-about-box accent-rose anim-rise anim-card-3">
           <span className="about-box-icon" aria-hidden="true">C</span>
           <h3>ช่องทางติดต่อครูผู้สอน</h3>
           <dl className="about-contact-dl">

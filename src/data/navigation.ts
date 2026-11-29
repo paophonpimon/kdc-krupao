@@ -15,7 +15,7 @@ export const navigationItems: NavigationItem[] = [
   { label: 'หน้าแรก', to: '/' },
   { label: 'ห้องเรียน', to: '/classrooms' },
   { label: 'บทเรียน', to: '/lessons' },
-  { label: 'สื่อและกิจกรรม', to: '/media' },
+  { label: 'สื่อ & นวัตกรรม', to: '/media' },
   { label: 'คลังดาวน์โหลด', to: '/downloads' },
   { label: 'เกี่ยวกับครู', to: '/about' },
 ]
